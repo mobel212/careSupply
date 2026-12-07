@@ -1,6 +1,7 @@
-package com.caresupply.model.commande;
+package com.caresupply.model.approvisionnement;
 
 import com.caresupply.model.acteurs.Fournisseur;
+import com.caresupply.model.enums.statutCommande;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ public class Commande {
     private LocalDate dateLivraison;
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private  statutCommande statut ;
+    private statutCommande statut ;
     @Column(nullable = false)
     private Double montantTotal;
 

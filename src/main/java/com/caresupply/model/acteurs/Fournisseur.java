@@ -1,6 +1,6 @@
 package com.caresupply.model.acteurs;
 
-import com.caresupply.model.commande.Commande;
+import com.caresupply.model.approvisionnement.Commande;
 import com.caresupply.model.produits.Lot;
 import jakarta.persistence.* ;
 

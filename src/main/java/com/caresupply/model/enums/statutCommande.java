@@ -1,4 +1,4 @@
-package com.caresupply.model.commande;
+package com.caresupply.model.enums;
 
 public enum statutCommande {
     EN_ATTENTE ,

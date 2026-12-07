@@ -1,4 +1,4 @@
-package com.caresupply.model.commande;
+package com.caresupply.model.approvisionnement;
 
 import com.caresupply.model.produits.ProduitOrdinaire;
 import jakarta.persistence.*;
