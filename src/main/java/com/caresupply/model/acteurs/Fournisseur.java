@@ -1,5 +1,6 @@
 package com.caresupply.model.acteurs;
 
+import com.caresupply.model.commande.Commande;
 import com.caresupply.model.produits.Lot;
 import jakarta.persistence.* ;
 
@@ -25,4 +26,7 @@ public class Fournisseur  implements Serializable {
 
     @OneToMany(mappedBy = "fournisseur", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Lot> lots = new ArrayList<>();
+
+    @OneToMany(mappedBy = "fournisseur" , cascade = CascadeType.ALL)
+    private List<Commande> commandes = new ArrayList<>();
 }
