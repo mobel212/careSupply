@@ -1,4 +1,7 @@
 package ma.caresupply.repository;
 
-public interface CommandeRepository {
+import ma.caresupply.model.approvisionnement.Commande;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface CommandeRepository extends JpaRepository<Commande , Long> {
 }

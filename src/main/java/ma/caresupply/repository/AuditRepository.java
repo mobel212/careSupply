@@ -1,4 +1,7 @@
 package ma.caresupply.repository;
 
-public interface AuditRepository {
+import ma.caresupply.model.audit.AuditOperation;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface AuditRepository extends JpaRepository<AuditOperation , Long> {
 }
