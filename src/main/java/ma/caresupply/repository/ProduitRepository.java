@@ -8,8 +8,15 @@ import java.util.List;
 @Repository
 public interface ProduitRepository extends JpaRepository<Produit, Long> {
 
-    List<Produit> findAllByDesignation(String designation);
+    List<Produit> findAll();
+
+
     Produit findByCode(String code);
+
+    //for bar search
+    List<Produit> findByDesignationContainingIgnoreCase(String designation);
+
+    List<Produit> findByCodeContainingIgnoreCase(String code);
 
 
 }

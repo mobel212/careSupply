@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouvelle commande</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <style>
+        .ligne-commande {
+            background: #f8f9fa;
+            border-radius: .5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .required-label::after {
+            content: " *";
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5" style="max-width: 1000px;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Nouvelle commande</h1>
+        <a th:href="@{/commandes}" class="btn btn-outline-secondary">
+            &larr; Retour à la liste
+        </a>
+    </div>
+
+
+
+    <form th:action="@{/commandes/ajouter}" th:object="${commande}" method="post" novalidate>
+        <!-- Messages d'erreur globaux -->
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+            <ul class="mb-0">
+                <li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li>
+            </ul>
+        </div>
+        <!-- ===== Informations générales ===== -->
+        <div class="card mb-4">
+            <div class="card-header fw-semibold">Informations générales</div>
+            <div class="card-body">
+                <div class="row g-3">
+
+<!--                    <div class="col-md-6">-->
+<!--                        <label for="dateCommande" class="form-label required-label">-->
+<!--                            Date de commande-->
+<!--                        </label>-->
+<!--                        <input type="date" class="form-control"-->
+<!--                               id="dateCommande"-->
+<!--                               th:field="*{dateCommande}"-->
+<!--                               th:classappend="${#fields.hasErrors('dateCommande')} ? 'is-invalid'">-->
+<!--                        <div class="invalid-feedback" th:if="${#fields.hasErrors('dateCommande')}"-->
+<!--                             th:errors="*{dateCommande}"></div>-->
+<!--                    </div>-->
+
+                    <div class="col-md-6">
+                        <label for="dateLivraisonPrevue" class="form-label">
+                            Date de livraison prévue
+                        </label>
+                        <input type="date" class="form-control"
+                               id="dateLivraisonPrevue"
+                               th:field="*{dateLivraisonPrevue}"
+                               th:classappend="${#fields.hasErrors('dateLivraisonPrevue')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('dateLivraisonPrevue')}"
+                             th:errors="*{dateLivraisonPrevue}"></div>
+                    </div>
+
+<!--                    <div class="col-md-6">-->
+<!--                        <label for="statut" class="form-label required-label">Statut</label>-->
+<!--                        <select class="form-select"-->
+<!--                                id="statut"-->
+<!--                                th:field="*{statut}"-->
+<!--                                th:classappend="${#fields.hasErrors('statut')} ? 'is-invalid'">-->
+<!--                            <option value="">&#45;&#45; Sélectionner &#45;&#45;</option>-->
+<!--                            <option th:each="s : ${statuts}"-->
+<!--                                    th:value="${s}"-->
+<!--                                    th:text="${#strings.capitalize(#strings.toLowerCase(s))}"></option>-->
+<!--                        </select>-->
+<!--                        <div class="invalid-feedback" th:if="${#fields.hasErrors('statut')}"-->
+<!--                             th:errors="*{statut}"></div>-->
+<!--                    </div>-->
+
+
+
+                    <div class="col-md-4">
+                        <label for="fournisseur" class="form-label required-label">Fournisseur</label>
+                        <select class="form-select"
+                                id="fournisseur"
+                                th:field="*{fournisseur}"
+                                th:classappend="${#fields.hasErrors('fournisseur')} ? 'is-invalid'">
+                            <option value="">-- Sélectionner --</option>
+                            <option th:each="f : ${fournisseurs}"
+                                    th:value="${f.id}"
+                                    th:text="${f.nom}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('fournisseur')}"
+                             th:errors="*{fournisseur}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="depot" class="form-label required-label">Dépôt</label>
+                        <select class="form-select"
+                                id="depot"
+                                th:field="*{depot}"
+                                th:classappend="${#fields.hasErrors('depot')} ? 'is-invalid'">
+                            <option value="">-- Sélectionner --</option>
+                            <option th:each="d : ${depots}"
+                                    th:value="${d.id}"
+                                    th:text="${d.nom}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('depot')}"
+                             th:errors="*{depot}"></div>
+                    </div>
+
+<!--                    <div class="col-md-4">-->
+<!--                        <label for="acheteur" class="form-label">Acheteur</label>-->
+<!--                        <select class="form-select"-->
+<!--                                id="acheteur"-->
+<!--                                th:field="*{acheteur}"-->
+<!--                                th:classappend="${#fields.hasErrors('acheteur')} ? 'is-invalid'">-->
+<!--                            <option value="">&#45;&#45; Aucun &#45;&#45;</option>-->
+<!--                            <option th:each="u : ${acheteurs}"-->
+<!--                                    th:value="${u.id}"-->
+<!--                                    th:text="${u.nom + ' ' + u.prenom}"></option>-->
+<!--                        </select>-->
+<!--                        <div class="invalid-feedback" th:if="${#fields.hasErrors('acheteur')}"-->
+<!--                             th:errors="*{acheteur}"></div>-->
+<!--                    </div>-->
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Lignes de commande ===== -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Lignes de commande</span>
+                <button type="button" class="btn btn-sm btn-primary" id="btnAjouterLigne">
+                    + Ajouter une ligne
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="lignesContainer">
+                    <!-- Les lignes seront générées ici par JS -->
+                </div>
+                <p class="text-muted mb-0" id="messageAucuneLigne">
+                    Aucune ligne pour le moment. Cliquez sur « Ajouter une ligne ».
+                </p>
+            </div>
+        </div>
+
+        <!-- ===== Boutons ===== -->
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">Enregistrer la commande</button>
+            <a th:href="@{/commandes}" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+
+    </form>
+</div>
+
+<!-- Template HTML d'une ligne de commande -->
+<template id="ligneTemplate">
+    <div class="ligne-commande border">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label required-label">Produit</label>
+                <select class="form-select" name="lignes[__INDEX__].produit" required>
+                    <option value="">-- Sélectionner un produit --</option>
+                    <option th:each="p : ${produits}"
+                            th:value="${p.id}"
+                            th:text="${p.designation}"></option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label required-label">Quantité commandée</label>
+                <input type="number" min="1" class="form-control"
+                       name="lignes[__INDEX__].quantiteCommandee" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label required-label">Prix unitaire (DA)</label>
+                <input type="number" step="0.01" min="0" class="form-control"
+                       name="lignes[__INDEX__].prixUnitaire" required>
+            </div>
+            <div class="col-md-1 text-end">
+                <button type="button" class="btn btn-outline-danger btn-supprimer-ligne"
+                        title="Supprimer cette ligne">&times;</button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        const container = document.getElementById('lignesContainer');
+        const messageVide = document.getElementById('messageAucuneLigne');
+        const template = document.getElementById('ligneTemplate');
+        let indexLigne = 0;
+
+        function rafraichirMessage() {
+            messageVide.style.display = container.children.length === 0 ? '' : 'none';
+        }
+
+        function ajouterLigne() {
+            const html = template.innerHTML.replaceAll('__INDEX__', indexLigne++);
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = html.trim();
+            const ligne = wrapper.firstElementChild;
+            container.appendChild(ligne);
+            rafraichirMessage();
+        }
+
+        document.getElementById('btnAjouterLigne').addEventListener('click', ajouterLigne);
+
+        container.addEventListener('click', function (e) {
+            const btn = e.target.closest('.btn-supprimer-ligne');
+            if (btn) {
+                btn.closest('.ligne-commande').remove();
+                rafraichirMessage();
+            }
+        });
+
+        // Ajouter une première ligne par défaut
+        ajouterLigne();
+    })();
+</script>
+</body>
+</html>

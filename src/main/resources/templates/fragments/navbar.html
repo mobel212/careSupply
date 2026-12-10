@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="navbar" class="navbar navbar-expand navbar-dark bg-dark px-3">
+    <a class="navbar-brand" th:href="@{/medicaments}">CareSupply</a>
+    <div class="navbar-nav">
+        <a class="nav-link" th:href="@{/medicaments}">medicaments</a>
+        <a class="nav-link" th:href="@{/commandes}">commandes</a>
+    </div>
+</nav>
+</body>
+</html>
