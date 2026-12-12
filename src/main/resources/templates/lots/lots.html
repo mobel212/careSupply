@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des lots</title>
+</head>
+<body>
+
+<h1>Liste des lots</h1>
+<p>Bienvenue dans la gestion des lots de CareSupply.</p>
+
+<table border="1">
+    <tr>
+        <th>ID</th>
+        <th>Numéro du lot</th>
+        <th>Date de péremption</th>
+        <th>Statut</th>
+    </tr>
+
+    <tr th:each="lot : ${listeLots}">
+        <td th:text="${lot.id}"></td>
+        <td th:text="${lot.numeroLot}"></td>
+        <td th:text="${lot.datePeremption}"></td>
+        <td th:text="${lot.statut}"></td>
+    </tr>
+</table>
+
+</body>
+</html>

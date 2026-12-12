@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des fournisseurs</title>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<h1>Gestion des fournisseurs</h1>
+
+<a th:href="@{/fournisseurs/nouveau}">
+    Ajouter un fournisseur
+</a>
+<p th:if="${success}" th:text="${success}"></p>
+
+<table border="1" cellpadding="10">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Adresse</th>
+        <th>Téléphone</th>
+        <th>Email</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="f : ${listeFournisseurs}">
+        <td th:text="${f.id}"></td>
+        <td th:text="${f.nom}"></td>
+        <td th:text="${f.adresse}"></td>
+        <td th:text="${f.telephone}"></td>
+        <td th:text="${f.email}"></td>
+        <td>
+            <a th:href="@{/fournisseurs/{id}(id=${f.id})}">Details</a>
+            <a th:href="@{/fournisseurs/modifier/{id}(id=${f.id})}">Modifier</a>
+            <form th:action="@{/fournisseurs/supprimer/{id}(id=${f.id})}"
+                  method="post"
+                  style="display:inline;">
+                <button type="submit">Supprimer</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(listeFournisseurs)}">
+        <td colspan="6">Aucun fournisseur enregistré.</td>
+    </tr>
+    </tbody>
+</table>
+
+
+</body>
+</html>

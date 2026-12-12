@@ -2,6 +2,9 @@ package ma.caresupply.model.acteurs;
 
 import jakarta.persistence.*;
 import lombok.*;
+import ma.caresupply.model.approvisionnement.Commande;
+
+import java.util.List;
 
 @Entity
 @Table(name = "fournisseurs")
@@ -17,6 +20,9 @@ public class Fournisseur {
     private String adresse;
     private String telephone;
     private String email;
+
+    @OneToMany(mappedBy = "fournisseur")
+    private List<Commande> commandes;
 
 
 }

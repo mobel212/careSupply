@@ -1,13 +1,22 @@
+
 package ma.caresupply.model.approvisionnement;
 
 import ma.caresupply.model.produits.Lot;
 import jakarta.persistence.*;
 import lombok.*;
-@Getter @Setter @NoArgsConstructor
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity
 @Table(name = "lignes_reception")
 public class LigneReception {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private int quantiteRecue;
@@ -23,9 +32,7 @@ public class LigneReception {
     @JoinColumn(name = "ligne_commande_id")
     private LigneCommande ligneCommande;
 
-    @ManyToOne
-    @JoinColumn(name = "lot_id")
-    private Lot lot;
-
-
+    // Une ligne de réception peut avoir plusieurs lots
+    @OneToMany(mappedBy = "ligneReception")
+    private List<Lot> lots = new ArrayList<>();
 }

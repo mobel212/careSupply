@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulaire fournisseur</title>
+</head>
+<body>
+
+<h1 th:text="${fournisseur.id == null ? 'Ajouter un fournisseur' : 'Modifier un fournisseur'}">
+</h1>
+
+<form th:object="${fournisseur}"
+      th:action="${fournisseur.id == null}
+          ? @{/fournisseurs/ajouter}
+          : @{/fournisseurs/modifier/{id}(id=${fournisseur.id})}"
+      method="post">
+
+    <label>Nom :</label>
+    <input type="text" th:field="*{nom}" required>
+    <span th:if="${#fields.hasErrors('nom')}"
+          th:errors="*{nom}"></span>
+
+    <br><br>
+
+    <label>Adresse :</label>
+    <input type="text" th:field="*{adresse}">
+
+    <br><br>
+
+    <label>Téléphone :</label>
+    <input type="text" th:field="*{telephone}">
+
+    <br><br>
+
+    <label>Email :</label>
+    <input type="email" th:field="*{email}">
+
+    <br><br>
+
+    <button type="submit">Enregistrer</button>
+
+    <a th:href="@{/fournisseurs}">Annuler</a>
+
+</form>
+
+</body>
+</html>

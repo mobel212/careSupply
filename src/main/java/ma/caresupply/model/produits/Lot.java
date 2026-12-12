@@ -1,5 +1,6 @@
 package ma.caresupply.model.produits;
 
+import ma.caresupply.model.approvisionnement.LigneReception;
 import ma.caresupply.model.enums.StatutLot;
 import jakarta.persistence.*;
 import java.time.LocalDate;
@@ -24,5 +25,9 @@ public class Lot {
     @ManyToOne
     @JoinColumn(name = "produit_id", nullable = false)
     private Produit produit;
+
+    @ManyToOne
+    @JoinColumn(name = "ligne_reception_id")
+    private LigneReception ligneReception;
 
 }

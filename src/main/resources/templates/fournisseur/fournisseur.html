@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Détails fournisseur</title>
+</head>
+<body>
+
+<h1>Détails du fournisseur</h1>
+
+<p>
+    <strong>ID :</strong>
+    <span th:text="${fournisseur.id}"></span>
+</p>
+
+<p>
+    <strong>Nom :</strong>
+    <span th:text="${fournisseur.nom}"></span>
+</p>
+
+<p>
+    <strong>Adresse :</strong>
+    <span th:text="${fournisseur.adresse}"></span>
+</p>
+
+<p>
+    <strong>Téléphone :</strong>
+    <span th:text="${fournisseur.telephone}"></span>
+</p>
+
+<p>
+    <strong>Email :</strong>
+    <span th:text="${fournisseur.email}"></span>
+</p>
+
+<hr>
+
+<a th:href="@{/fournisseurs}">Retour à la liste</a>
+
+<a th:href="@{/fournisseurs/modifier/{id}(id=${fournisseur.id})}">
+    Modifier
+</a>
+
+</body>
+</html>
