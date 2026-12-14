@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouveau rappel</title>
+</head>
+<body>
+
+<h1>Enregistrer un nouveau rappel</h1>
+
+<form th:action="@{/qualite/rappels/ajouter}"
+      th:object="${rappel}"
+      method="post">
+
+    <label>Date du rappel :</label>
+    <input type="date" th:field="*{dateRappel}" required>
+    <br><br>
+
+    <label>Motif :</label>
+    <textarea th:field="*{motif}" required></textarea>
+    <br><br>
+
+    <label>Statut :</label>
+    <select th:field="*{statut}" required>
+        <option value="">-- Choisir un statut --</option>
+        <option value="EN_COURS">En cours</option>
+        <option value="TERMINE">Terminé</option>
+    </select>
+    <br><br>
+
+    <label>Lot concerné :</label>
+    <select name="idLot" required>
+        <option value="">-- Choisir un lot --</option>
+        <option th:each="lot : ${listeLots}"
+                th:value="${lot.id}"
+                th:text="${lot.numeroLot}">
+        </option>
+    </select>
+    <br><br>
+
+    <button type="submit">Enregistrer le rappel</button>
+
+</form>
+
+<a th:href="@{/qualite/rappels}">Retour à la liste</a>
+
+</body>
+</html>

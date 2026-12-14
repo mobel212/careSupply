@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Détails du lot - CareSupply</title>
+</head>
+
+<body>
+
+<h1>Détails du lot</h1>
+
+<div th:if="${message}" th:text="${message}"></div>
+
+<h2>Informations générales</h2>
+
+<table border="1" cellpadding="10">
+
+    <tr>
+        <th>ID</th>
+        <td th:text="${lot.id}"></td>
+    </tr>
+
+    <tr>
+        <th>Numéro du lot</th>
+        <td th:text="${lot.numeroLot}"></td>
+    </tr>
+
+    <tr>
+        <th>Produit</th>
+        <td th:text="${lot.produit.designation}"></td>
+    </tr>
+
+    <tr>
+        <th>Date de fabrication</th>
+        <td th:text="${lot.dateFabrication}"></td>
+    </tr>
+
+    <tr>
+        <th>Date de péremption</th>
+        <td th:text="${lot.datePeremption}"></td>
+    </tr>
+
+    <tr>
+        <th>Statut</th>
+        <td th:text="${lot.statut}"></td>
+    </tr>
+
+</table>
+
+<h2>Actions qualité</h2>
+
+<!-- Valider un lot en contrôle -->
+<form th:if="${lot.statut.name() == 'EN_CONTROLE'}"
+      th:action="@{/qualite/lots/{id}/valider(id=${lot.id})}"
+      method="post">
+
+    <button type="submit">Valider le lot</button>
+
+</form>
+
+<!-- Bloquer un lot en contrôle -->
+<form th:if="${lot.statut.name() == 'EN_CONTROLE'}"
+      th:action="@{/qualite/lots/{id}/bloquer(id=${lot.id})}"
+      method="post">
+
+    <button type="submit">Bloquer le lot</button>
+
+</form>
+
+<!-- Débloquer un lot bloqué -->
+<form th:if="${lot.statut.name() == 'BLOQUE'}"
+      th:action="@{/qualite/lots/{id}/debloquer(id=${lot.id})}"
+      method="post">
+
+    <button type="submit">Débloquer le lot</button>
+
+</form>
+
+<br>
+
+<a th:href="@{/qualite/lots}">
+    Retour à la liste des lots
+</a>
+
+</body>
+</html>

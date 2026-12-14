@@ -1,4 +1,7 @@
 package ma.caresupply.repository;
 
-public interface RappelLotRepository {
+import ma.caresupply.model.qualite.RappelLot;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface RappelLotRepository extends JpaRepository<RappelLot,Long> {
 }

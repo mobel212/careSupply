@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lots à contrôler - CareSupply</title>
+</head>
+
+<body>
+
+<h1>Lots à contrôler</h1>
+
+<p>Liste des lots en attente de contrôle qualité.</p>
+
+<p>
+    <a th:href="@{/qualite/lots}">
+        Retour à la liste des lots
+    </a>
+</p>
+
+<table border="1" cellpadding="10">
+
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Numéro du lot</th>
+        <th>Produit</th>
+        <th>Date fabrication</th>
+        <th>Date péremption</th>
+        <th>Statut</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <tr th:each="lot : ${listeLots}">
+
+        <td th:text="${lot.id}"></td>
+
+        <td th:text="${lot.numeroLot}"></td>
+
+        <td th:text="${lot.produit.designation}"></td>
+
+        <td th:text="${lot.dateFabrication}"></td>
+
+        <td th:text="${lot.datePeremption}"></td>
+
+        <td th:text="${lot.statut}"></td>
+
+        <td>
+            <a th:href="@{/qualite/lots/{id}(id=${lot.id})}">
+                Examiner le lot
+            </a>
+        </td>
+
+    </tr>
+
+    <tr th:if="${#lists.isEmpty(listeLots)}">
+        <td colspan="7">Aucun lot à contrôler.</td>
+    </tr>
+
+    </tbody>
+
+</table>
+
+</body>
+</html>

@@ -1,4 +1,7 @@
 package ma.caresupply.repository;
 
-public interface ControleQualiteRepository {
+import ma.caresupply.model.qualite.ControleQualite;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ControleQualiteRepository  extends JpaRepository<ControleQualite , Long> {
 }

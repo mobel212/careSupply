@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des rappels</title>
+</head>
+<body>
+
+<h1>Liste des rappels de lots</h1>
+
+<p th:if="${message}" th:text="${message}"></p>
+
+<a th:href="@{/qualite/rappels/nouveau}">
+    Ajouter un rappel
+</a>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Numéro du lot</th>
+        <th>Produit</th>
+        <th>Date du rappel</th>
+        <th>Motif</th>
+        <th>Statut</th>
+        <th>Responsable</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="r : ${listeRappels}">
+        <td th:text="${r.id}"></td>
+        <td th:text="${r.lot.numeroLot}"></td>
+        <td th:text="${r.lot.produit.designation}"></td>
+        <td th:text="${r.dateRappel}"></td>
+        <td th:text="${r.motif}"></td>
+        <td th:text="${r.statut}"></td>
+        <td th:text="${r.responsable != null ? r.responsable.id : '-'}"></td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

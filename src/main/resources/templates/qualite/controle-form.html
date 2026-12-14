@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouveau contrôle qualité</title>
+</head>
+<body>
+
+<h1>Nouveau contrôle qualité</h1>
+
+<p th:if="${message}" th:text="${message}"></p>
+
+<form th:action="@{/qualite/controles/ajouter}"
+      th:object="${controle}"
+      method="post">
+
+    <label>Date du contrôle :</label>
+    <input type="datetime-local" th:field="*{dateControle}" required>
+    <br><br>
+
+    <label>Résultat :</label>
+    <input type="text" th:field="*{resultat}" required>
+    <br><br>
+
+    <label>Observations :</label>
+    <textarea th:field="*{observations}"></textarea>
+    <br><br>
+
+    <label>Contrôle validé :</label>
+    <input type="checkbox" th:field="*{valide}">
+    <br><br>
+
+    <label>Lot concerné :</label>
+    <select name="lotId" required>
+        <option value="">-- Sélectionner un lot --</option>
+        <option th:each="lot : ${listeLots}"
+                th:value="${lot.id}"
+                th:text="${lot.numeroLot}">
+        </option>
+    </select>
+    <br><br>
+
+    <button type="submit">Enregistrer le contrôle</button>
+
+</form>
+
+<a th:href="@{/qualite/lots}">Retour aux lots</a>
+
+</body>
+</html>
