@@ -24,7 +24,7 @@ public class FournisseurController {
         return "fournisseur/fournisseurs";
     }
     // Afficher le formulaire d'ajout
-    @GetMapping("/nouveau")
+    @GetMapping("/nouveau.html")
     public String afficherFormulaire(Model model){
         model.addAttribute("fournisseur",new Fournisseur());
         return "fournisseur/fournisseurform";

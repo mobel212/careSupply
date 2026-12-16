@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouvel établissement - CareSupply</title>
+</head>
+<body>
+
+<h1>Ajouter un établissement</h1>
+
+<form th:action="@{/admin/etablissements/ajouter}"
+      th:object="${etablissementForm}"
+      method="post">
+
+    <label>Type :</label>
+    <select th:field="*{type}" id="type" required>
+        <option value="">-- Choisir --</option>
+        <option value="DEPOT">Dépôt</option>
+        <option value="PHARMACIE">Pharmacie</option>
+    </select>
+
+    <br><br>
+
+    <label>Nom :</label>
+    <input type="text" th:field="*{nom}" required>
+
+    <br><br>
+
+    <label>Adresse :</label>
+    <input type="text" th:field="*{adresse}">
+
+    <br><br>
+
+    <div id="depotFields" style="display:none">
+        <label>Type de dépôt :</label>
+        <input type="text" th:field="*{typeDepot}">
+    </div>
+
+    <div id="pharmacieFields" style="display:none">
+        <label>Numéro d'autorisation :</label>
+        <input type="text" th:field="*{numeroAutorisation}">
+    </div>
+
+    <br>
+
+    <button type="submit">Enregistrer</button>
+
+</form>
+
+<br>
+<a th:href="@{/admin/etablissements}">Retour à la liste</a>
+
+<script>
+    const typeSelect = document.getElementById("type");
+
+    function afficherChamps() {
+        document.getElementById("depotFields").style.display =
+            typeSelect.value === "DEPOT" ? "block" : "none";
+
+        document.getElementById("pharmacieFields").style.display =
+            typeSelect.value === "PHARMACIE" ? "block" : "none";
+    }
+
+    typeSelect.addEventListener("change", afficherChamps);
+    afficherChamps();
+</script>
+
+</body>
+</html>

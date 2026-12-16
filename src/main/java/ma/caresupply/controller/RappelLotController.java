@@ -24,8 +24,8 @@ public class RappelLotController {
         return "qualite/rappels";
     }
 
-    // 2. Afficher le formulaire d'un nouveau rappel
-    @GetMapping("/nouveau")
+    // 2. Afficher le formulaire d'un nouveau.html rappel
+    @GetMapping("/nouveau.html")
     public String afficherFormulaire(Model model) {
         model.addAttribute("rappel", new RappelLot());
         model.addAttribute("listeLots", lotService.getAllLots());

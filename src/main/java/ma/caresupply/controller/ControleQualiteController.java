@@ -17,8 +17,8 @@ public class ControleQualiteController {
     private final ControleQualiteService controleQualiteService;
     private final LotService lotService;
 
-    // 1. Afficher le formulaire d'un nouveau contrôle
-    @GetMapping("/nouveau")
+    // 1. Afficher le formulaire d'un nouveau.html contrôle
+    @GetMapping("/nouveau.html")
     public String afficherFormulaire(Model model) {
 
         model.addAttribute("controle", new ControleQualite());
