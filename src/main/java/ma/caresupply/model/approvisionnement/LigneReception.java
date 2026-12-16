@@ -18,7 +18,6 @@ public class LigneReception {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     private int quantiteRecue;
     private int quantiteAcceptee;
     private int quantiteRejetee;

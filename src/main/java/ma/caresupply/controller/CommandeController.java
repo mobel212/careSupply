@@ -6,7 +6,9 @@ import ma.caresupply.model.approvisionnement.LigneCommande;
 import ma.caresupply.model.enums.statutCommande;
 import ma.caresupply.services.CommandeService;
 import ma.caresupply.services.ProduitService;
+import ma.caresupply.services.ReceptionService;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -21,11 +23,13 @@ import java.util.List;
 public class CommandeController {
     private final CommandeService commandeService ;
     private final ProduitService produitService ;
+    private final ReceptionService receptionService;
 
 
-    public CommandeController(CommandeService commandeService, ProduitService produitService) {
+    public CommandeController(CommandeService commandeService, ProduitService produitService, ReceptionService receptionService) {
         this.commandeService = commandeService;
         this.produitService = produitService;
+        this.receptionService = receptionService;
     }
 
     @GetMapping
@@ -47,36 +51,7 @@ public class CommandeController {
     public String ajouterCommande(@ModelAttribute("commande") Commande commande,
                                   BindingResult result ,Model model){
 
-        // 1. Remplir le lien bidirectionnel avant la validation métier
-        if (commande.getLignes() != null) {
-            commande.getLignes().forEach(l -> l.setCommande(commande));
-        }
-
-        // 2. Validation complémentaire : au moins une ligne valide
-        if (commande.getLignes() == null || commande.getLignes().isEmpty()) {
-            result.reject("commande.lignes.vide",
-                    "La commande doit contenir au moins une ligne.");
-        } else {
-            for (int i = 0; i < commande.getLignes().size(); i++) {
-                LigneCommande ligne = commande.getLignes().get(i);
-                if (ligne.getProduit() == null || ligne.getProduit().getId() == null) {
-                    result.rejectValue("lignes[" + i + "].produit",
-                            "commande.ligne.produit.requis",
-                            "Le produit est obligatoire.");
-                }
-                if (ligne.getQuantiteCommandee() <= 0) {
-                    result.rejectValue("lignes[" + i + "].quantiteCommandee",
-                            "commande.ligne.quantite.invalide",
-                            "La quantité doit être supérieure à zéro.");
-                }
-                if (ligne.getPrixUnitaire() == null
-                        || ligne.getPrixUnitaire().signum() < 0) {
-                    result.rejectValue("lignes[" + i + "].prixUnitaire",
-                            "commande.ligne.prix.invalide",
-                            "Le prix unitaire doit être positif ou nul.");
-                }
-            }
-        }
+        commandeService.enregistrerLignesCommandes(commande , result);
 
         // 3. Si erreurs : recharger les listes et revenir au formulaire
         if (result.hasErrors()) {
@@ -92,10 +67,13 @@ public class CommandeController {
         return "redirect:/commandes";
     }
 
+
+    @Transactional(readOnly = true)
     @GetMapping("/{id}")
     public String infosCommande(@PathVariable Long id , Model model){
         model.addAttribute("commande" ,
                 commandeService.getById(id));
+//        model.addAttribute("receptions" , receptionService.afficherReceptionsParCommande(id));
         return "commande/commande";
     }
 

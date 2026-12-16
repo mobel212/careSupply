@@ -18,6 +18,7 @@ public class Reception {
     private LocalDateTime dateReception;
     private String numeroBonReception;
 
+//    EN_ATTENTE,PARTIELLE,COMPLETE,REFUSEE
     @Enumerated(EnumType.STRING)
     private StatutReception statut;
 

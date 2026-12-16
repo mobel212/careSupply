@@ -1,0 +1,92 @@
+package ma.caresupply.services;
+
+import ma.caresupply.model.approvisionnement.LigneCommande;
+import ma.caresupply.model.approvisionnement.LigneReception;
+import ma.caresupply.model.approvisionnement.Reception;
+import ma.caresupply.model.enums.StatutReception;
+import ma.caresupply.repository.ReceptionRepository;
+import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.BindingResult;
+
+import java.util.List;
+
+@Service
+public class ReceptionService {
+    private final ReceptionRepository receptionRepository ;
+    private final LigneCommandeService ligneCommandeService ;
+
+    @Autowired
+    public ReceptionService(ReceptionRepository receptionRepository, LigneCommandeService ligneCommandeService) {
+        this.receptionRepository = receptionRepository;
+        this.ligneCommandeService = ligneCommandeService;
+    }
+
+    public List<Reception> afficherReceptionsParCommande(Long idCommande){
+        return receptionRepository.findAllByCommande_id(idCommande);
+    }
+
+    public List<Reception> afficherAllReceptions(){
+        return receptionRepository.findAll();
+    }
+    public Reception ajouterReception(Reception reception){
+        for (int i=0 ; i< reception.getLignes().size() ; i++){
+            LigneCommande lc = reception.getLignes().get(i).getLigneCommande();
+            int qteRecue = reception.getLignes().get(i).getQuantiteAcceptee();
+            ligneCommandeService.incrementerQteRecueLigneCommande(qteRecue , lc.getId());
+        }
+
+        return receptionRepository.save(reception);
+    }
+
+    public List<Reception> afficherReceptionsParStatut(StatutReception statutReception){
+        return receptionRepository.findAllByStatut(String.valueOf(statutReception));
+    }
+
+
+    public Reception afficherReception(Long receptionId) {
+        return receptionRepository.findById(receptionId).
+                orElseThrow(() -> new RuntimeException("Reception introuvable : " + receptionId));
+    }
+
+    @Transactional
+    public void enregistreLignesReception(Reception reception , BindingResult result){
+        //assurer que chaque ligne de reception est bien associee a une reception
+        if (reception.getLignes() != null){
+            reception.getLignes().forEach(l->l.setReception(reception));
+        }
+
+        if (reception.getLignes() == null || reception.getLignes().isEmpty()){
+            result.reject("reception.lignes.vide",
+                    "La reception doit contenir au moins une ligne pour qu'il soit enregistrer.");
+        }else {
+            for (int i = 0 ; i<reception.getLignes().size() ; i++){
+                LigneReception ligneReception = reception.getLignes().get(i);
+                if (ligneReception.getLigneCommande() == null || ligneReception.getLigneCommande().getId() == null) {
+                    result.rejectValue("lignes[" + i + "].ligneReception",
+                            "reception.ligneCommande.requis",
+                            "La ligne de reception est obligatoire.");
+                }
+//                else {
+//                    if (ligneReception.getQuantiteRecue() > ligneCommandeService.getQuantiteRestante(ligneReception.getLigneCommande().getId())) {
+//                        result.rejectValue("lignes[" + i + "].quantiteRecue",
+//                                "reception.ligneCommande.quantiteRecus",
+//                                "la quantite recue doit etre <= la quantite commande"
+//                        );
+//                    }
+//                    if (ligneReception.getQuantiteAcceptee() + ligneReception.getQuantiteRejetee() != ligneReception.getQuantiteRecue()) {
+//                        result.rejectValue("lignes[" + i + "].quantiteAcceptee",
+//                                "reception.ligneCommande.quantiteAccepteeEtRefusee",
+//                                "la quantite recue doit etre >= la quantite acceptee et refusee"
+//                        );
+//                    }
+//
+//                }
+            }
+        }
+
+    }
+
+}

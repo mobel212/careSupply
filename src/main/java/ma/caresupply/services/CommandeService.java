@@ -4,11 +4,14 @@ import lombok.RequiredArgsConstructor;
 import ma.caresupply.model.acteurs.Depot;
 import ma.caresupply.model.acteurs.Fournisseur;
 import ma.caresupply.model.approvisionnement.Commande;
+import ma.caresupply.model.approvisionnement.LigneCommande;
 import ma.caresupply.repository.CommandeRepository;
 import ma.caresupply.repository.DepotRepository;
 import ma.caresupply.repository.FournisseurRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.BindingResult;
 
+import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -40,4 +43,42 @@ public class CommandeService {
     public void annulerById(Long id) {
         commandeRepository.annulerById(id);
     }
+
+
+
+
+    public void enregistrerLignesCommandes(Commande commande , BindingResult result){
+
+        // 1. Remplir le lien bidirectionnel avant la validation métier
+        if (commande.getLignes() != null) {
+            commande.getLignes().forEach(l -> l.setCommande(commande));
+        }
+
+        // 2. Validation complémentaire : au moins une ligne valide
+        if (commande.getLignes() == null || commande.getLignes().isEmpty()) {
+            result.reject("commande.lignes.vide",
+                    "La commande doit contenir au moins une ligne.");
+        } else {
+            for (int i = 0; i < commande.getLignes().size(); i++) {
+                LigneCommande ligne = commande.getLignes().get(i);
+                if (ligne.getProduit() == null || ligne.getProduit().getId() == null) {
+                    result.rejectValue("lignes[" + i + "].produit",
+                            "commande.ligne.produit.requis",
+                            "Le produit est obligatoire.");
+                }
+                if (ligne.getQuantiteCommandee() <= 0) {
+                    result.rejectValue("lignes[" + i + "].quantiteCommandee",
+                            "commande.ligne.quantite.invalide",
+                            "La quantité doit être supérieure à zéro.");
+                }
+                if (ligne.getPrixUnitaire() == null
+                        || ligne.getPrixUnitaire().signum() < 0) {
+                    result.rejectValue("lignes[" + i + "].prixUnitaire",
+                            "commande.ligne.prix.invalide",
+                            "Le prix unitaire doit être positif ou nul.");
+                }
+            }
+        }
+    }
+
 }

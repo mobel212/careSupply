@@ -14,6 +14,9 @@ public class LigneCommande {
 
     private int quantiteCommandee;
     private BigDecimal prixUnitaire;
+    //cet attribut va nous aider dans le service d'enregistrement dune reception
+    @Column(nullable = true)
+    private int quantiteRecue =0 ;
 
     @ManyToOne
     @JoinColumn(name = "commande_id", nullable = false)
