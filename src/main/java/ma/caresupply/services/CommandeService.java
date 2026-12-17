@@ -1,17 +1,18 @@
 package ma.caresupply.services;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import ma.caresupply.model.acteurs.Depot;
 import ma.caresupply.model.acteurs.Fournisseur;
 import ma.caresupply.model.approvisionnement.Commande;
 import ma.caresupply.model.approvisionnement.LigneCommande;
+import ma.caresupply.model.enums.StatutCommande;
 import ma.caresupply.repository.CommandeRepository;
 import ma.caresupply.repository.DepotRepository;
 import ma.caresupply.repository.FournisseurRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.BindingResult;
 
-import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -40,11 +41,26 @@ public class CommandeService {
     }
 
 
-    public void annulerById(Long id) {
-        commandeRepository.annulerById(id);
+    public boolean annulerById(Long id) {
+        Commande commande = commandeRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Commande introuvable"));
+
+        if (commande.getStatut() == StatutCommande.EN_ATTENTE || commande.getStatut() == StatutCommande.EN_COURS) {
+            commandeRepository.changerStatutById(StatutCommande.ANNULEE,id);
+            return true; // Cancellation succeeded
+        }
+
+        return false;
+
     }
 
 
+    public void changerStatutCommande(Long id , StatutCommande statutCommande){
+        Commande commande = commandeRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Commande introuvable"));
+
+        commandeRepository.changerStatutById(statutCommande, id);
+    }
 
 
     public void enregistrerLignesCommandes(Commande commande , BindingResult result){

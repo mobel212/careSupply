@@ -3,7 +3,7 @@ package ma.caresupply.model.approvisionnement;
 import ma.caresupply.model.acteurs.*;
 import jakarta.persistence.*;
 import ma.caresupply.model.acteurs.Fournisseur;
-import ma.caresupply.model.enums.statutCommande;
+import ma.caresupply.model.enums.StatutCommande;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -21,7 +21,7 @@ public class Commande {
     private LocalDate dateLivraisonPrevue;
 
     @Enumerated(EnumType.STRING)
-    private statutCommande statut;
+    private StatutCommande statut;
 
     private BigDecimal montantTotal;
 

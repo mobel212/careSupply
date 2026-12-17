@@ -1,9 +1,7 @@
 package ma.caresupply.controller;
 
-import ma.caresupply.model.acteurs.Utilisateur;
 import ma.caresupply.model.approvisionnement.Commande;
-import ma.caresupply.model.approvisionnement.LigneCommande;
-import ma.caresupply.model.enums.statutCommande;
+import ma.caresupply.model.enums.StatutCommande;
 import ma.caresupply.services.CommandeService;
 import ma.caresupply.services.ProduitService;
 import ma.caresupply.services.ReceptionService;
@@ -15,8 +13,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 @Controller
 @RequestMapping("/commandes")
@@ -60,7 +56,7 @@ public class CommandeController {
         }
 
         commande.setDateCommande(LocalDate.now());
-        commande.setStatut(statutCommande.EN_ATTENTE);
+        commande.setStatut(StatutCommande.EN_ATTENTE);
         //Utilisateur user = get the user from session after auth
         //commande.setAcheteur(user);
         commandeService.save(commande);
@@ -78,8 +74,13 @@ public class CommandeController {
     }
 
     @PostMapping("/annuler/{id}")
-    public String annuler(@PathVariable Long id) {
-        commandeService.annulerById(id);
-        return "redirect:/books";
+    public String annuler(@PathVariable Long id , RedirectAttributes redirectAttributes) {
+        boolean isCancelled = commandeService.annulerById(id);
+        if (isCancelled) {
+            redirectAttributes.addFlashAttribute("successMessage", "La commande a été annulée avec succès.");
+        } else {
+            redirectAttributes.addFlashAttribute("warningMessage", "Impossible d'annuler cette commande car son statut ne le permet pas.");
+        }
+        return "redirect:/commandes";
     }
 }

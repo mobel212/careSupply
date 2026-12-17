@@ -69,21 +69,36 @@ public class ReceptionService {
                             "reception.ligneCommande.requis",
                             "La ligne de reception est obligatoire.");
                 }
-//                else {
-//                    if (ligneReception.getQuantiteRecue() > ligneCommandeService.getQuantiteRestante(ligneReception.getLigneCommande().getId())) {
-//                        result.rejectValue("lignes[" + i + "].quantiteRecue",
-//                                "reception.ligneCommande.quantiteRecus",
-//                                "la quantite recue doit etre <= la quantite commande"
-//                        );
-//                    }
-//                    if (ligneReception.getQuantiteAcceptee() + ligneReception.getQuantiteRejetee() != ligneReception.getQuantiteRecue()) {
-//                        result.rejectValue("lignes[" + i + "].quantiteAcceptee",
-//                                "reception.ligneCommande.quantiteAccepteeEtRefusee",
-//                                "la quantite recue doit etre >= la quantite acceptee et refusee"
-//                        );
-//                    }
-//
-//                }
+                else {
+                    int qteRecue = ligneReception.getQuantiteRecue();
+                    int qteAcceptee = ligneReception.getQuantiteAcceptee();
+                    int qteRejetee = ligneReception.getQuantiteRejetee();
+
+                    if (qteRecue < 0 || qteAcceptee < 0 || qteRejetee < 0) {
+                        result.rejectValue(
+                                "lignes[" + i + "].quantiteRecue",
+                                "reception.quantite.negative",
+                                "Les quantités ne peuvent pas être négatives."
+                        );
+                    }
+
+                    int qteRestante = ligneCommandeService.getQuantiteRestante(ligneReception.getLigneCommande().getId());
+                    if (qteRecue > qteRestante) {
+                        result.rejectValue(
+                                "lignes[" + i + "].quantiteRecue",
+                                "reception.ligneCommande.quantiteRecue",
+                                "La quantité reçue (" + qteRecue + ") dépasse la quantité restante (" + qteRestante + ")."
+                        );
+                    }
+
+                    if ((qteAcceptee + qteRejetee) > qteRecue) {
+                        result.rejectValue(
+                                "lignes[" + i + "].quantiteAcceptee",
+                                "reception.ligneCommande.quantiteAccepteeEtRejetee",
+                                "La somme des quantités acceptée et rejetée ne peut pas dépasser la quantité reçue."
+                        );
+                    }
+                }
             }
         }
 

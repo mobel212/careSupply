@@ -3,6 +3,7 @@ package ma.caresupply.controller;
 import ma.caresupply.model.approvisionnement.Commande;
 import ma.caresupply.model.approvisionnement.LigneReception;
 import ma.caresupply.model.approvisionnement.Reception;
+import ma.caresupply.model.enums.StatutCommande;
 import ma.caresupply.model.enums.StatutReception;
 import ma.caresupply.repository.ReceptionRepository;
 import ma.caresupply.services.CommandeService;
@@ -84,6 +85,7 @@ public class ReceptionController {
                                        BindingResult result,
                                        Model model){
         reception.setDateReception(LocalDate.now().atStartOfDay());
+        reception.setStatut(StatutReception.PARTIELLE);
 
         receptionService.enregistreLignesReception(reception , result);
 
@@ -91,10 +93,11 @@ public class ReceptionController {
         if (result.hasErrors()) {
             System.out.println(result.toString());
 
-            getAjouterReceptionForm(model);
+            getAjouterReceptionFormBasedOnCommande(reception.getCommande().getId() , model);
             return "reception/ajouterReceptionForm";
         }
         receptionService.ajouterReception(reception);
+        commandeService.changerStatutCommande(reception.getCommande().getId() , StatutCommande.PARTIELLEMENT_LIVREE);
         return "redirect:/receptions";
     }
 
