@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Établissements - CareSupply</title>
+</head>
+<body>
+
+<h1>Liste des établissements</h1>
+
+<a th:href="@{/admin/etablissements/nouveau}">
+    Ajouter un établissement
+</a>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Adresse</th>
+        <th>Type</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="e : ${etablissements}">
+        <td th:text="${e.id}"></td>
+        <td th:text="${e.nom}"></td>
+        <td th:text="${e.adresse}"></td>
+        <td th:text="${e.class.simpleName}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<p th:if="${#lists.isEmpty(etablissements)}">
+    Aucun établissement enregistré.
+</p>
+
+</body>
+</html>

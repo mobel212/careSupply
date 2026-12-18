@@ -1,4 +1,9 @@
+
 package ma.caresupply.repository;
 
-public interface EtablissementRepository {
+import ma.caresupply.model.acteurs.Etablissement;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface EtablissementRepository
+        extends JpaRepository<Etablissement, Long> {
 }

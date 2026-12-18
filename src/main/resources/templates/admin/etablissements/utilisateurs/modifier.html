@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier un utilisateur</title>
+</head>
+<body>
+
+<h1>Modifier un utilisateur</h1>
+
+<form th:action="@{/admin/utilisateurs/{id}/modifier(id=${id})}"
+      th:object="${utilisateurForm}"
+      method="post">
+
+    <label>Nom :</label>
+    <input type="text" th:field="*{nom}" required>
+    <br><br>
+
+    <label>Email :</label>
+    <input type="email" th:field="*{email}" required>
+    <br><br>
+
+    <label>Nouveau mot de passe :</label>
+    <input type="password" th:field="*{motDePasse}"
+           placeholder="Laisser vide pour conserver l'ancien">
+    <br><br>
+
+    <label>Rôle :</label>
+    <select th:field="*{role}" required>
+        <option th:each="r : ${roles}"
+                th:value="${r}"
+                th:text="${r}">
+        </option>
+    </select>
+    <br><br>
+
+    <label>Établissement :</label>
+    <select th:field="*{etablissementId}">
+        <option value="">Aucun établissement</option>
+        <option th:each="e : ${etablissements}"
+                th:value="${e.id}"
+                th:text="${e.nom + ' (' + e.class.simpleName + ')'}">
+        </option>
+    </select>
+    <br><br>
+
+    <button type="submit">Enregistrer les modifications</button>
+</form>
+
+<br>
+<a th:href="@{/admin/utilisateurs}">Retour à la liste</a>
+
+</body>
+</html>

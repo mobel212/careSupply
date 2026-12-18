@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des utilisateurs</title>
+</head>
+<body>
+
+<h1>Gestion des utilisateurs</h1>
+
+<a th:href="@{/admin/utilisateurs/nouveau}">
+    Ajouter un utilisateur
+</a>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Email</th>
+        <th>Rôle</th>
+        <th>Établissement</th>
+        <th>Statut</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="u : ${utilisateurs}">
+        <td th:text="${u.id}"></td>
+        <td th:text="${u.nom}"></td>
+        <td th:text="${u.email}"></td>
+        <td th:text="${u.role}"></td>
+        <td th:text="${u.etablissement != null ? u.etablissement.nom : '-'}"></td>
+        <td th:text="${u.actif ? 'Actif' : 'Désactivé'}"></td>
+        <td>
+            <a th:href="@{/admin/utilisateurs/{id}/modifier(id=${u.id})}">
+                Modifier
+            </a>
+
+            <form th:if="${u.actif}"
+                  th:action="@{/admin/utilisateurs/{id}/desactiver(id=${u.id})}"
+                  method="post">
+                <button type="submit">Désactiver</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
