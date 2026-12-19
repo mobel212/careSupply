@@ -1,4 +1,4 @@
 package ma.caresupply.model.enums;
 public enum StatutTransfert {
-    DEMANDE, APPROUVE, EN_PREPARATION, EXPEDIE, RECU, ANNULE
+    DEMANDE,REFUSE , APPROUVE, EN_PREPARATION, EXPEDIE, RECU_PARTIELLEMENT, RECU,  ANNULE
 }

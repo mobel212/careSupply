@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Transfert #' + ${transfert.id}">Détail transfert</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .label {
+            display: block;
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .value {
+            font-weight: bold;
+        }
+
+        .badge {
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: #e5e7eb;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .blue { background: #2563eb; }
+        .green { background: #16a34a; }
+        .red { background: #dc2626; }
+        .gray { background: #64748b; }
+
+        .empty {
+            color: #777;
+            padding: 15px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <a th:href="@{/transferts}" class="back">← Retour aux transferts</a>
+
+    <!-- Informations générales -->
+    <div class="card">
+
+        <div class="header">
+            <h1 th:text="'Transfert #' + ${transfert.id}">
+                Transfert #12
+            </h1>
+
+            <span class="badge"
+                  th:text="${transfert.statut}">
+                DEMANDE
+            </span>
+        </div>
+
+        <div class="meta">
+
+            <div>
+                <span class="label">Dépôt d'origine</span>
+                <span class="value"
+                      th:text="${transfert.origine != null ? transfert.origine.nom : '-'}">
+                    Dépôt
+                </span>
+            </div>
+
+            <div>
+                <span class="label">Pharmacie destinataire</span>
+                <span class="value"
+                      th:text="${transfert.destination != null ? transfert.destination.nom : '-'}">
+                    Pharmacie
+                </span>
+            </div>
+
+            <div>
+                <span class="label">Demandeur</span>
+                <span class="value"
+                      th:text="${transfert.demandeur != null ? transfert.demandeur.nom : '-'}">
+                    Demandeur
+                </span>
+            </div>
+
+            <div>
+                <span class="label">Date de demande</span>
+                <span class="value"
+                      th:text="${transfert.dateDemande != null
+                      ? #temporals.format(transfert.dateDemande, 'dd/MM/yyyy HH:mm') : '-'}">
+                    Date
+                </span>
+            </div>
+
+            <div th:if="${transfert.dateExpedition != null}">
+                <span class="label">Date d'expédition</span>
+                <span class="value"
+                      th:text="${#temporals.format(transfert.dateExpedition, 'dd/MM/yyyy HH:mm')}">
+                </span>
+            </div>
+
+            <div th:if="${transfert.dateReception != null}">
+                <span class="label">Date de réception</span>
+                <span class="value"
+                      th:text="${#temporals.format(transfert.dateReception, 'dd/MM/yyyy HH:mm')}">
+                </span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Produits demandés -->
+    <div class="card">
+
+        <h2>Produits demandés</h2>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Quantité demandée</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="l : ${transfert.lignes}">
+                <td th:text="${l.produit.designation}">Produit</td>
+                <td th:text="${l.quantiteDemandee}">100</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <p class="empty" th:if="${#lists.isEmpty(transfert.lignes)}">
+            Aucun produit dans ce transfert.
+        </p>
+
+    </div>
+
+    <!-- Lots préparés et expédiés -->
+    <div class="card"
+         th:if="${detailsLots != null and !#lists.isEmpty(detailsLots)}">
+
+        <h2>Lots préparés / expédiés</h2>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Numéro du lot</th>
+                <th>Quantité expédiée</th>
+                <th>Quantité reçue</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="detail : ${detailsLots}">
+                <td th:text="${detail.ligneTransfert.produit.designation}">
+                    Produit
+                </td>
+
+                <td th:text="${detail.lot.numeroLot}">
+                    LOT-001
+                </td>
+
+                <td th:text="${detail.quantiteExpediee}">
+                    50
+                </td>
+
+                <td th:text="${detail.quantiteRecue}">
+                    50
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- Actions du pharmacien -->
+    <div class="card"
+         sec:authorize="hasRole('PHARMACIEN')">
+
+        <h2>Actions disponibles</h2>
+
+        <div class="actions">
+
+            <a th:if="${transfert.statut.name() == 'EXPEDIE'
+                       or transfert.statut.name() == 'RECU_PARTIELLEMENT'}"
+               th:href="@{/transferts/{id}/reception(id=${transfert.id})}"
+               class="btn green">
+                Confirmer la réception
+            </a>
+
+            <form th:if="${transfert.statut.name() == 'DEMANDE'
+                           or transfert.statut.name() == 'APPROUVE'}"
+                  th:action="@{/transferts/{id}/annuler(id=${transfert.id})}"
+                  method="post">
+
+                <button type="submit" class="btn red">
+                    Annuler la demande
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Actions du gestionnaire du dépôt -->
+    <div class="card"
+         sec:authorize="hasRole('GESTIONNAIRE_DEPOT')">
+
+        <h2>Gestion du transfert</h2>
+
+        <div class="actions">
+
+            <form th:if="${transfert.statut.name() == 'DEMANDE'}"
+                  th:action="@{/transferts/{id}/valider(id=${transfert.id})}"
+                  method="post">
+
+                <button type="submit" class="btn green">
+                    Accepter la demande
+                </button>
+            </form>
+
+            <form th:if="${transfert.statut.name() == 'DEMANDE'}"
+                  th:action="@{/transferts/{id}/refuser(id=${transfert.id})}"
+                  method="post">
+
+                <button type="submit" class="btn red">
+                    Refuser la demande
+                </button>
+            </form>
+
+            <a th:if="${transfert.statut.name() == 'APPROUVE' || transfert.statut.name() == 'EN_PREPARATION'}"
+               th:href="@{/transferts/{id}/preparation(id=${transfert.id})}"
+               class="btn blue">
+                Préparer les lots
+            </a>
+
+            <form th:if="${transfert.statut.name() == 'EN_PREPARATION'}"
+                  th:action="@{/transferts/{id}/expedier(id=${transfert.id})}"
+                  method="post">
+
+                <button type="submit" class="btn green">
+                    Expédier le transfert
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

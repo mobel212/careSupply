@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.*;
-@Getter @Setter @NoArgsConstructor
+@Getter @Setter @NoArgsConstructor @ToString
 @Entity
 @Table(name = "transferts")
 public class Transfert {
@@ -20,6 +20,7 @@ public class Transfert {
     private LocalDateTime dateExpedition;
     private LocalDateTime dateReception;
 
+//    DEMANDE, APPROUVE, EN_PREPARATION, EXPEDIE, RECU_PARTIELLEMENT, RECU,  ANNULE
     @Enumerated(EnumType.STRING)
     private StatutTransfert statut;
 

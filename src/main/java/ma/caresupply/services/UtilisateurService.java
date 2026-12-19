@@ -30,6 +30,12 @@ public class UtilisateurService {
                         new RuntimeException("Utilisateur introuvable"));
     }
 
+    public Utilisateur trouverParEmail(String email) {
+        return utilisateurRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("Utilisateur introuvable"));
+    }
+
     public Utilisateur ajouter(UtilisateurForm form) {
 
         if (utilisateurRepository.existsByEmail(form.getEmail())) {

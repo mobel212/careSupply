@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Nouvelle demande de transfert</title>
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+            background:#f5f6f8;color:#1f2328;line-height:1.5;padding:32px 20px}
+        .card{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;
+            border-radius:10px;padding:28px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+        h1{margin:0 0 4px;font-size:24px}
+        h2{font-size:17px;margin:28px 0 12px}
+        .subtitle{margin:0 0 24px;color:#6b7280;font-size:14px}
+        label{display:block;font-size:13px;font-weight:600;color:#374151;margin:14px 0 4px}
+        select,input[type=number]{width:100%;padding:9px 10px;font-size:14px;
+            border:1px solid #d1d5db;border-radius:6px;background:#fff;color:#1f2328}
+        select:focus,input[type=number]:focus{outline:none;border-color:#2563eb;
+            box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+        .ligne{padding:16px;border:1px solid #e5e7eb;border-radius:8px;
+            margin-bottom:12px;background:#fafafa;position:relative}
+        button{font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;
+            border-radius:6px;padding:9px 16px;border:1px solid transparent;transition:.15s}
+        button[type=submit]{background:#2563eb;color:#fff;width:100%;margin-top:24px;padding:11px}
+        button[type=submit]:hover{background:#1d4ed8}
+        #addLigne{background:#fff;color:#2563eb;border-color:#2563eb;margin-top:4px}
+        #addLigne:hover{background:#eff6ff}
+        .removeLigne{background:#fff;color:#dc2626;border-color:#dc2626;
+            margin-top:12px;padding:6px 12px;font-size:13px}
+        .removeLigne:hover{background:#fef2f2}
+        [th\\:if] div,div[th\\:if]{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;
+            border-radius:6px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <div th:if="${errorMessage}">
+        <div th:text="${errorMessage}"></div>
+    </div>
+
+    <h1>Nouvelle demande de transfert</h1>
+    <p class="subtitle">Aperçu fonctionnel de la page</p>
+
+    <form th:action="@{/transferts/ajouter}"
+          th:object="${demande}"
+          method="post">
+
+        <label>Dépôt d'origine</label>
+        <select th:field="*{depotOrigineId}" required>
+            <option value="">-- Choisir un dépôt --</option>
+            <option th:each="d : ${depots}"
+                    th:value="${d.id}"
+                    th:text="${d.nom}"></option>
+        </select>
+
+        <h2>Produits demandés</h2>
+
+        <div id="lignes">
+            <div class="ligne" th:each="l, stat : *{lignes}">
+                <label>Produit</label>
+                <select th:field="*{lignes[__${stat.index}__].produitId}" required>
+                    <option value="">-- Choisir un produit --</option>
+                    <option th:each="p : ${produits}"
+                            th:value="${p.id}"
+                            th:text="${p.designation}"></option>
+                </select>
+
+                <label>Quantité demandée</label>
+                <input type="number" min="1"
+                       th:field="*{lignes[__${stat.index}__].quantiteDemandee}"
+                       required/>
+
+                <button type="button" class="removeLigne">Supprimer</button>
+            </div>
+        </div>
+
+        <button type="button" id="addLigne">+ Ajouter un produit</button>
+
+        <template id="ligneTemplate">
+            <div class="ligne">
+                <label>Produit</label>
+                <select name="lignes[__INDEX__].produitId" required>
+                    <option value="">-- Choisir un produit --</option>
+                    <option th:each="p : ${produits}"
+                            th:value="${p.id}"
+                            th:text="${p.designation}"></option>
+                </select>
+
+                <label>Quantité demandée</label>
+                <input type="number" min="1"
+                       name="lignes[__INDEX__].quantiteDemandee"
+                       required/>
+
+                <button type="button" class="removeLigne">Supprimer</button>
+            </div>
+        </template>
+
+        <button type="submit">Envoyer</button>
+    </form>
+
+</div>
+
+<script>
+    // index = nombre de lignes déjà rendues par Thymeleaf
+    let index = document.querySelectorAll('#lignes .ligne').length;
+
+    document.getElementById('addLigne').addEventListener('click', () => {
+        const tpl = document.getElementById('ligneTemplate').innerHTML
+            .replace(/__INDEX__/g, index++);
+        document.getElementById('lignes')
+            .insertAdjacentHTML('beforeend', tpl);
+    });
+
+    document.getElementById('lignes').addEventListener('click', (e) => {
+        if (e.target.classList.contains('removeLigne')) {
+            e.target.closest('.ligne').remove();
+        }
+    });
+</script>
+
+</body>
+</html>

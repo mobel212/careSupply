@@ -61,6 +61,7 @@ public class ReceptionController {
         return "reception/ajouterReceptionForm";
     }
 
+    @Transactional(readOnly = true)
     private List<CommandeData> buildCommandesData() {
         return commandeService.getListeCommandes().stream()
                 .map(c -> new CommandeData(

@@ -7,12 +7,18 @@ import ma.caresupply.repository.ProduitRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
 public class ProduitService {
     private final ProduitRepository produitRepo ;
+
+    public Produit getById(Long id){
+        return produitRepo.findById(id).
+                orElseThrow(() -> new IllegalArgumentException("Produit introuvable"));
+    }
 
     public List<Produit> getListeMedicaments(){
         return produitRepo.findAll() ;

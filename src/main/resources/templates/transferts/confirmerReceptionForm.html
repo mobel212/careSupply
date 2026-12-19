@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmer la réception</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th { background: #f8fafc; }
+
+        input {
+            padding: 8px;
+            width: 120px;
+        }
+
+        .observation {
+            width: 95%;
+        }
+
+        button, .back {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button {
+            background: #16a34a;
+            color: white;
+        }
+
+        .back {
+            display: inline-block;
+            background: #64748b;
+            color: white;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/transferts/{id}(id=${transfert.id})}" class="back">
+        ← Retour au transfert
+    </a>
+
+    <h1>Confirmer la réception</h1>
+
+    <p>
+        Transfert numéro :
+        <strong th:text="${transfert.id}"></strong>
+    </p>
+
+    <p>
+        Dépôt expéditeur :
+        <strong th:text="${transfert.origine.nom}"></strong>
+    </p>
+
+    <p>
+        Pharmacie destinataire :
+        <strong th:text="${transfert.destination.nom}"></strong>
+    </p>
+
+    <form th:action="@{/transferts/{id}/confirmer-reception(id=${transfert.id})}"
+          method="post">
+
+        <table>
+            <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Numéro du lot</th>
+                <th>Quantité expédiée</th>
+                <th>Quantité réellement reçue</th>
+                <th>Observation</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="detail : ${detailsLots}">
+
+                <td th:text="${detail.ligneTransfert.produit.designation}">
+                    Produit
+                </td>
+
+                <td th:text="${detail.lot.numeroLot}">
+                    LOT-001
+                </td>
+
+                <td th:text="${detail.quantiteExpediee}">
+                    50
+                </td>
+
+                <td>
+                    <input type="hidden"
+                           name="detailLotTransfertIds"
+                           th:value="${detail.id}">
+
+                    <input type="number"
+                           name="quantitesRecues"
+                           min="0"
+                           th:max="${detail.quantiteExpediee}"
+                           value="0"
+                           required>
+                </td>
+
+                <td>
+                    <input type="text"
+                           name="observations"
+                           class="observation"
+                           placeholder="Observation éventuelle">
+                </td>
+
+            </tr>
+
+            </tbody>
+        </table>
+
+        <p th:if="${#lists.isEmpty(detailsLots)}">
+            Aucun lot n'est associé à ce transfert.
+        </p>
+
+        <button type="submit">Confirmer la réception</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

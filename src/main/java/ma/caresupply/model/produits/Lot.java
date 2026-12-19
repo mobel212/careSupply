@@ -19,6 +19,8 @@ public class Lot {
     private LocalDate dateFabrication;
     private LocalDate datePeremption;
 
+//    EN_CONTROLE, DISPONIBLE, BLOQUE, RAPPELE, PERIME
+
     @Enumerated(EnumType.STRING)
     private StatutLot statut;
 

@@ -29,4 +29,8 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .disabled(!utilisateur.isActif())
                 .build();
     }
+
+    public Long getIdByUsername(String email){
+        return utilisateurRepository.findByEmail(email).get().getId();
+    }
 }

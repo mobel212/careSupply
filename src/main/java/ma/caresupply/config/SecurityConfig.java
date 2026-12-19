@@ -31,11 +31,11 @@ public class SecurityConfig {
                             } else if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ACHETEUR"))) {
                                 response.sendRedirect("/acheteur/tableau-de-bord");
                             } else if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_GESTIONNAIRE_DEPOT"))) {
-                                response.sendRedirect("/depot/tableau-de-bord");
+                                response.sendRedirect("/transferts/demandes");
                             } else if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_RESPONSABLE_QUALITE"))) {
                                 response.sendRedirect("/qualite/tableau-de-bord");
                             } else if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_PHARMACIEN"))) {
-                                response.sendRedirect("/pharmacie/tableau-de-bord");
+                                response.sendRedirect("/transferts");
                             } else if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_AUDITEUR"))) {
                                 response.sendRedirect("/audit/tableau-de-bord");
                             }

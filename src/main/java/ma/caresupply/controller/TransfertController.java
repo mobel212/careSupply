@@ -1,0 +1,290 @@
+package ma.caresupply.controller;
+
+import lombok.Getter;
+import ma.caresupply.dto.transfert.DetailLotTransfertDTO;
+import ma.caresupply.dto.transfert.LigneTransfertDTO;
+import ma.caresupply.dto.transfert.ReceptionTransfertDTO;
+import ma.caresupply.dto.transfert.TransfertDTO;
+import ma.caresupply.model.acteurs.Etablissement;
+import ma.caresupply.model.acteurs.Utilisateur;
+import ma.caresupply.model.transfert.DetailLotTransfert;
+import ma.caresupply.model.transfert.Transfert;
+import ma.caresupply.security.CustomUserDetailsService;
+import ma.caresupply.services.TransfertService;
+import ma.caresupply.services.UtilisateurService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.*;
+
+@Controller
+@RequestMapping("/transferts")
+public class TransfertController {
+    private final TransfertService transfertService ;
+    private final UtilisateurService utilisateurService;
+
+    public TransfertController(TransfertService transfertService, UtilisateurService utilisateurService) {
+        this.transfertService = transfertService;
+        this.utilisateurService = utilisateurService;
+    }
+
+    //pour pharmacien
+    @GetMapping
+    //@PreAuthorize("hasRole('PHARMACIEN')")
+    public String afficherMesDemandes(Authentication authentication , Model model){
+        String email = authentication.getName();
+        Utilisateur user =  utilisateurService.trouverParEmail(email);
+
+        List<Transfert> listeTransferts = transfertService.afficherTransfertsPharmacie(user.getEtablissement().getId());
+
+        model.addAttribute("transferts" ,listeTransferts );
+        return "transferts/mes-transferts";
+    }
+
+    @GetMapping("/nouveau" )
+    public String formulaireDemande(Model model){
+        transfertService.loadInfosForm(model);
+        model.addAttribute("demande" , new TransfertDTO());
+        return "transferts/ajouterTransfertForm";
+    }
+
+    @PostMapping("ajouter")
+    public String enregistrerDemande(@ModelAttribute TransfertDTO demandeTransfertDTO , Model model , Authentication authentication){
+        String email = authentication.getName();
+        Utilisateur user = utilisateurService.trouverParEmail(email);
+
+        try {
+            transfertService.creerDemande(demandeTransfertDTO, user);
+            return "redirect:/transferts";
+        } catch (Exception e) {
+            model.addAttribute("errorMessage", e.getMessage());
+            transfertService.loadInfosForm(model);
+            model.addAttribute("demande", demandeTransfertDTO);
+            return "transferts/ajouterTransfertForm";
+        }
+    }
+
+    @PostMapping("/{id}/annuler")
+    public String annulerDemande(@PathVariable Long id, RedirectAttributes redirectAttributes){
+        boolean isCancelled = transfertService.annulerTransfert(id);
+        if (isCancelled) {
+            redirectAttributes.addFlashAttribute("successMessage", "Le transfert a été annulé avec succès.");
+        } else {
+            redirectAttributes.addFlashAttribute("warningMessage", "Impossible d'annuler ce transfert car son statut ne le permet pas.");
+        }
+        return "redirect:/transferts";
+    }
+
+
+    @GetMapping("/{id}/reception")
+    public String afficherFormulaireReception(
+            @PathVariable Long id,
+            Model model) {
+
+        model.addAttribute("transfert",
+                transfertService.afficherTransfert(id));
+        model.addAttribute("detailsLots",
+                transfertService.afficherDetailsLotsTransfert(id));
+
+        return "transferts/confirmerReceptionForm";
+    }
+
+    @PostMapping("/{id}/confirmer-reception")
+    public String confirmerReception(
+            @PathVariable Long id,
+            @RequestParam("detailLotTransfertIds") List<Long> detailIds,
+            @RequestParam("quantitesRecues") List<Integer> quantites,
+            @RequestParam(value = "observations", required = false)
+            List<String> observations,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            if (detailIds.size() != quantites.size()) {
+                throw new IllegalArgumentException(
+                        "Les informations de réception sont incomplètes.");
+            }
+
+            List<ReceptionTransfertDTO> details = new ArrayList<>();
+
+            for (int i = 0; i < detailIds.size(); i++) {
+
+                ReceptionTransfertDTO dto = new ReceptionTransfertDTO();
+
+                dto.setDetailLotTransfertId(detailIds.get(i));
+                dto.setQuantiteRecue(quantites.get(i));
+
+                if (observations != null && i < observations.size()) {
+                    dto.setObservation(observations.get(i));
+                }
+
+                details.add(dto);
+            }
+
+            transfertService.confirmerReception(id, details);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Réception confirmée avec succès.");
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", e.getMessage());
+        }
+
+        return "redirect:/transferts/" + id;
+    }
+
+
+
+    //pour pharmacien et pour gestionnaire de depot remplace /id/traiter
+    @GetMapping("/{id}")
+    public String afficherDetailsTransfert(@PathVariable Long id , Model model){
+
+        model.addAttribute("transfert" , transfertService.afficherTransfert(id)) ;
+        model.addAttribute("detailsLots",
+                transfertService.afficherDetailsLotsTransfert(id));
+
+//        System.out.println(Arrays.toString(transfertService.afficherDetailsLotsTransfert(id).toArray()));
+//        System.out.println(transfertService.afficherTransfert(id).toString());
+        return "transferts/transfert";
+    }
+
+
+
+    // Partie gestionnaire de dépôt
+
+    @GetMapping("/demandes")
+    public String demandesRecuesParDepot(Authentication authentication , Model model){
+        String email = authentication.getName();
+        Utilisateur user =  utilisateurService.trouverParEmail(email);
+
+        List<Transfert> listeDemandes = transfertService.afficherDemandesDepot(user.getEtablissement().getId());
+
+        model.addAttribute("demandes" ,listeDemandes);
+        return "transferts/demandesDepot";
+    }
+
+
+    @PostMapping("/{id}/valider")
+    public String validerDemande(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            transfertService.validerTransfert(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Demande acceptée avec succès.");
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", e.getMessage());
+        }
+
+        return "redirect:/transferts/" + id;
+    }
+
+    @PostMapping("/{id}/refuser")
+    public String refuserDemande(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            transfertService.refuserTransfert(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Demande refusée.");
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", e.getMessage());
+        }
+
+        return "redirect:/transferts/" + id;
+    }
+
+    @GetMapping("/{id}/preparation")
+    public String afficherFormulairePreparation(
+            @PathVariable Long id, Model model) {
+
+        Transfert transfert = transfertService.afficherTransfert(id);
+
+        model.addAttribute("transfert", transfert);
+        model.addAttribute("lignesDemande", transfert.getLignes());
+
+        transfertService.loadInfosPreparation(id, model);
+
+        List<DetailLotTransfert> details =
+                transfertService.afficherDetailsLotsTransfert(id);
+
+        Map<Long, Integer> quantitesPreparees = new HashMap<>();
+
+        for (DetailLotTransfert detail : details) {
+            quantitesPreparees.put(
+                    detail.getLot().getId(),
+                    detail.getQuantiteExpediee()
+            );
+        }
+
+        model.addAttribute("detailsLots", details);
+        model.addAttribute("quantitesPreparees", quantitesPreparees);
+
+        return "transferts/preparationTransfertForm";
+    }
+
+
+    @PostMapping("/{id}/preparer")
+    public String preparerTransfert(
+            @PathVariable Long id,
+            @RequestParam(value = "lotIds", required = false) List<Long> lotIds,
+            @RequestParam(value = "quantitesExpediees", required = false) List<Integer> quantites,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            if (lotIds == null || quantites == null || lotIds.size() != quantites.size()) {
+                throw new IllegalArgumentException(
+                        "Les informations des lots sont incomplètes.");
+            }
+
+            List<DetailLotTransfertDTO> details = new ArrayList<>();
+
+            for (int i = 0; i < lotIds.size(); i++) {
+                DetailLotTransfertDTO dto = new DetailLotTransfertDTO();
+                dto.setLotId(lotIds.get(i));
+                dto.setQuantiteExpediee(quantites.get(i));
+                details.add(dto);
+            }
+
+            transfertService.modifierPreparation(id, details);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage", "Préparation enregistrée avec succès.");
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+
+        return "redirect:/transferts/" + id;
+    }
+
+    @PostMapping("/{id}/expedier")
+    public String expedierTransfert(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
+        transfertService.expedierTransfert(id);
+
+        redirectAttributes.addFlashAttribute(
+                "successMessage", "Transfert expédié avec succès.");
+
+        return "redirect:/transferts/" + id;
+    }
+
+}

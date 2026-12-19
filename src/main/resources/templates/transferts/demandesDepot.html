@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Demandes de transfert reçues</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th { background: #f8fafc; }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .empty {
+            color: #777;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Demandes de transfert reçues</h1>
+
+    <p>Liste des demandes adressées à votre dépôt.</p>
+
+    <table th:if="${not #lists.isEmpty(demandes)}">
+
+        <thead>
+        <tr>
+            <th>Référence</th>
+            <th>Pharmacie destinataire</th>
+            <th>Demandeur</th>
+            <th>Date de demande</th>
+            <th>Statut</th>
+            <th>Détails</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="transfert : ${demandes}">
+
+            <td th:text="${transfert.id}">1</td>
+
+            <td th:text="${transfert.destination.nom}">
+                Pharmacie
+            </td>
+
+            <td th:text="${transfert.demandeur.nom}">
+                Demandeur
+            </td>
+
+            <td th:text="${#temporals.format(transfert.dateDemande, 'dd/MM/yyyy HH:mm')}">
+                Date
+            </td>
+
+            <td th:text="${transfert.statut}">
+                DEMANDE
+            </td>
+
+            <td>
+                <a th:href="@{/transferts/{id}(id=${transfert.id})}">
+                    Consulter
+                </a>
+            </td>
+
+        </tr>
+        </tbody>
+
+    </table>
+
+    <p class="empty" th:if="${#lists.isEmpty(demandes)}">
+        Aucune demande de transfert reçue.
+    </p>
+
+</div>
+
+</body>
+</html>
