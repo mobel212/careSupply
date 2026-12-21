@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails de l'opération - CareSupply</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: 'Segoe UI', sans-serif;
+            color: #263445;
+        }
+
+        .header {
+            background: linear-gradient(120deg, #173b68, #2563a6);
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            margin-bottom: 30px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 35px;
+        }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 10px;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            background: #d7e2ef;
+        }
+
+        .timeline-item {
+            position: relative;
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -31px;
+            top: 26px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #2563a6;
+            border: 3px solid #e0edff;
+        }
+
+        .event-type {
+            background: #e0edff;
+            color: #1d4ed8;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .info-label {
+            color: #8491a2;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #263445;
+        }
+
+        .details-box {
+            background: #f7f9fc;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-4">
+
+    <div class="header">
+        <a th:href="@{/audit/operations}"
+           class="btn btn-sm btn-light mb-3">
+            ← Retour aux opérations
+        </a>
+
+        <h2 class="fw-bold">Détails de l'opération</h2>
+
+        <p class="mb-0">
+            Référence :
+            <strong th:text="${referenceOperation}">
+                TRF001
+            </strong>
+        </p>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(evenements)}">
+
+        <h5 class="fw-bold mb-4">Chronologie des événements</h5>
+
+        <div class="timeline">
+
+            <div class="timeline-item"
+                 th:each="event, stat : ${evenements}">
+
+                <div class="d-flex justify-content-between
+                            align-items-center flex-wrap gap-2 mb-3">
+
+                    <span class="event-type"
+                          th:text="${event.typeEvenement}">
+                    </span>
+
+                    <span class="text-secondary small"
+                          th:text="${#temporals.format(
+                              event.dateEvenement,
+                              'dd/MM/yyyy HH:mm:ss')}">
+                    </span>
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <div class="info-label">Numéro du lot</div>
+                        <div class="info-value"
+                             th:text="${event.numeroLot}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="info-label">Quantité</div>
+                        <div class="info-value"
+                             th:text="${event.quantite}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="info-label">Utilisateur</div>
+                        <div class="info-value"
+                             th:text="${event.utilisateurId}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-label">Établissement source</div>
+                        <div class="info-value"
+                             th:text="${event.sourceId}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-label">Établissement destination</div>
+                        <div class="info-value"
+                             th:text="${event.destinationId}">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="details-box"
+                     th:if="${event.details != null}">
+
+                    <div class="info-label mb-2">
+                        Informations complémentaires
+                    </div>
+
+                    <div th:each="detail : ${event.details}">
+                        <strong th:text="${detail.key}"></strong> :
+                        <span th:text="${detail.value}"></span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="alert alert-info"
+         th:if="${#lists.isEmpty(evenements)}">
+        Aucun événement trouvé pour cette opération.
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import lombok.RequiredArgsConstructor;
 import ma.caresupply.dto.transfert.DetailLotTransfertDTO;
 import ma.caresupply.dto.transfert.LigneTransfertDTO;
 import ma.caresupply.dto.transfert.ReceptionTransfertDTO;
@@ -13,6 +14,7 @@ import ma.caresupply.model.acteurs.Utilisateur;
 import ma.caresupply.model.enums.StatutLot;
 import ma.caresupply.model.enums.StatutTransfert;
 import ma.caresupply.model.enums.TypeMouvement;
+import ma.caresupply.model.mongo.EvenementTracabilite;
 import ma.caresupply.model.produits.Lot;
 import ma.caresupply.model.produits.Produit;
 import ma.caresupply.model.stock.MouvementStock;
@@ -21,6 +23,7 @@ import ma.caresupply.model.transfert.DetailLotTransfert;
 import ma.caresupply.model.transfert.LigneTransfert;
 import ma.caresupply.model.transfert.Transfert;
 import ma.caresupply.repository.*;
+import ma.caresupply.services.mongo.EvenementTracabiliteService;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.support.SimpleJpaRepository;
 import org.springframework.stereotype.Service;
@@ -28,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 
 @Service
+@RequiredArgsConstructor
 public class TransfertService {
 
     private final TransfertRepository transfertRepository;
@@ -38,25 +42,7 @@ public class TransfertService {
     private final DetailLotTransfertRepository detailLotTransfertRepository;
     private final MouvementStockRepository mouvementStockRepository;
     private final ProduitRepository produitRepository ;
-
-    public TransfertService(
-            TransfertRepository transfertRepository,
-            DepotRepository depotRepository,
-            ProduitService produitService,
-            LotRepository lotRepository,
-            StockRepository stockRepository,
-            DetailLotTransfertRepository detailLotTransfertRepository,
-            MouvementStockRepository mouvementStockRepository, ProduitRepository produitRepository) {
-
-        this.transfertRepository = transfertRepository;
-        this.depotRepository = depotRepository;
-        this.produitService = produitService;
-        this.lotRepository = lotRepository;
-        this.stockRepository = stockRepository;
-        this.detailLotTransfertRepository = detailLotTransfertRepository;
-        this.mouvementStockRepository = mouvementStockRepository;
-        this.produitRepository = produitRepository;
-    }
+    private final EvenementTracabiliteService evenementTracabiliteService;
 
     // ==========================================
     // 1. CREATION D'UNE DEMANDE PAR LE PHARMACIEN
@@ -412,6 +398,26 @@ public class TransfertService {
             mouvement.setStock(stock);
 
             mouvementStockRepository.save(mouvement);
+            Lot lot = detail.getLot();
+            Map<String, Object> detailsEvt = new HashMap<>();
+            detailsEvt.put("transfertId", transfertId);
+            detailsEvt.put("statutTransfert", StatutTransfert.EXPEDIE.name());
+            detailsEvt.put("motif", "Expédition d'un transfert interne");
+
+            EvenementTracabilite evt = EvenementTracabilite.builder()
+                    .lotId(lot.getId())
+                    .numeroLot(lot.getNumeroLot())
+                    .produitId(lot.getProduit() != null ? lot.getProduit().getId() : null)
+                    .quantite(detail.getQuantiteExpediee())
+                    .sourceId(transfert.getOrigine().getId())
+                    .destinationId(transfert.getDestination() != null
+                            ? transfert.getDestination().getId() : null)
+                    .utilisateurId(transfert.getOrigine().getId())
+                    .referenceOperation("REF-OP-" + detail.getId())
+                    .details(detailsEvt)
+                    .build();
+
+            evenementTracabiliteService.enregistrerExpedition(evt);
         }
 
         transfert.setDateExpedition(LocalDateTime.now());
@@ -483,6 +489,35 @@ public class TransfertService {
             detail.setObservation(dto.getObservation());
 
             detailLotTransfertRepository.save(detail);
+
+            if (dto.getQuantiteRecue() > 0) {
+
+                Lot lot = detail.getLot();
+                Map<String, Object> detailsEvt = new HashMap<>();
+                detailsEvt.put("transfertId", transfertId);
+                detailsEvt.put("etablissementDemandeur", transfert.getDemandeur().getEtablissement().getNom());
+                detailsEvt.put("quantiteExpediee", detail.getQuantiteExpediee());
+                detailsEvt.put("quantiteRecue", dto.getQuantiteRecue());
+                if (dto.getObservation() != null && !dto.getObservation().isBlank()) {
+                    detailsEvt.put("observation", dto.getObservation());
+                }
+
+                EvenementTracabilite evt = EvenementTracabilite.builder()
+                        .typeEvenement("TRANSFERT_RECEPTIONNE")
+                        .lotId(lot.getId())
+                        .numeroLot(lot.getNumeroLot())
+                        .produitId(lot.getProduit() != null ? lot.getProduit().getId() : null)
+                        .quantite(dto.getQuantiteRecue())  // ⚠️ quantité réellement reçue
+                        .sourceId(transfert.getOrigine().getId())
+                        .destinationId(transfert.getDestination() != null
+                                ? transfert.getDestination().getId() : null)
+                        .utilisateurId(transfert.getDemandeur().getId())
+                        .referenceOperation("REF-CONF-" + dto.getDetailLotTransfertId())
+                        .details(detailsEvt)
+                        .build();
+
+                evenementTracabiliteService.enregistrer(evt);
+            }
         }
 
         boolean receptionComplete = details.stream()

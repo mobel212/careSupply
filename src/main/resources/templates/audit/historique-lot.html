@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historique du lot - CareSupply</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: 'Segoe UI', sans-serif;
+            color: #263445;
+        }
+
+        .header {
+            background: linear-gradient(120deg, #173b68, #2563a6);
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            margin-bottom: 30px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 38px;
+        }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 11px;
+            top: 10px;
+            bottom: 10px;
+            width: 3px;
+            background: #d7e2ef;
+        }
+
+        .timeline-item {
+            position: relative;
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -33px;
+            top: 25px;
+            width: 16px;
+            height: 16px;
+            background: #198754;
+            border: 3px solid #d1fae5;
+            border-radius: 50%;
+        }
+
+        .event-badge {
+            background: #e0edff;
+            color: #1d4ed8;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .info-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #8491a2;
+        }
+
+        .info-value {
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .reference-link {
+            color: #2563a6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .reference-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-4">
+
+    <div class="header">
+
+        <a th:href="@{/audit/operations}"
+           class="btn btn-sm btn-light mb-3">
+            ← Retour aux opérations
+        </a>
+
+        <h2 class="fw-bold">Parcours du lot</h2>
+
+        <p class="mb-0">
+            Historique complet des événements associés à ce lot.
+        </p>
+
+    </div>
+
+    <div th:if="${not #lists.isEmpty(evenements)}">
+
+        <h5 class="fw-bold mb-4">
+            Chronologie du lot :
+            <span th:text="${evenements[0].numeroLot}"></span>
+        </h5>
+
+        <div class="timeline">
+
+            <div class="timeline-item"
+                 th:each="event : ${evenements}">
+
+                <div class="d-flex justify-content-between
+                            align-items-center flex-wrap gap-2 mb-3">
+
+                    <span class="event-badge"
+                          th:text="${event.typeEvenement}">
+                    </span>
+
+                    <span class="text-secondary small"
+                          th:text="${#temporals.format(
+                              event.dateEvenement,
+                              'dd/MM/yyyy HH:mm:ss')}">
+                    </span>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <div class="info-label">Quantité</div>
+                        <div class="info-value"
+                             th:text="${event.quantite}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="info-label">Source</div>
+                        <div class="info-value"
+                             th:text="${event.sourceId != null
+                                ? event.sourceId : 'Non renseignée'}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="info-label">Destination</div>
+                        <div class="info-value"
+                             th:text="${event.destinationId != null
+                                ? event.destinationId : 'Non renseignée'}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-label">Utilisateur responsable</div>
+                        <div class="info-value"
+                             th:text="${event.utilisateurId}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-label">Référence de l'opération</div>
+
+                        <div class="info-value">
+                            <a class="reference-link"
+                               th:if="${event.referenceOperation != null}"
+                               th:text="${event.referenceOperation}"
+                               th:href="@{/audit/operations/{reference}(
+                                   reference=${event.referenceOperation})}">
+                            </a>
+
+                            <span th:if="${event.referenceOperation == null}">
+                                Non renseignée
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mt-3"
+                     th:if="${event.details != null}">
+
+                    <div class="info-label mb-2">
+                        Informations complémentaires
+                    </div>
+
+                    <div th:each="detail : ${event.details}"
+                         class="small mb-1">
+
+                        <strong th:text="${detail.key}"></strong> :
+                        <span th:text="${detail.value}"></span>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="alert alert-info"
+         th:if="${#lists.isEmpty(evenements)}">
+        Aucun événement n'est encore associé à ce lot.
+    </div>
+
+</div>
+
+</body>
+</html>

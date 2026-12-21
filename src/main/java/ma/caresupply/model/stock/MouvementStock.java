@@ -15,6 +15,7 @@ public class MouvementStock {
 
     private LocalDateTime dateMouvement;
 
+//    ENTREE, SORTIE, TRANSFERT, CORRECTION, PERTE
     @Enumerated(EnumType.STRING)
     private TypeMouvement type;
 

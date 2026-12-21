@@ -2,7 +2,10 @@
 package ma.caresupply.controller;
 
 import lombok.RequiredArgsConstructor;
+import ma.caresupply.model.acteurs.Utilisateur;
 import ma.caresupply.services.LotService;
+import ma.caresupply.services.UtilisateurService;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class LotController {
 
     private final LotService lotService;
+    private final UtilisateurService utilisateurService ;
 
     // 1. Consulter tous les lots
     @GetMapping
@@ -49,9 +53,13 @@ public class LotController {
     @PostMapping("/{id}/valider")
     public String validerLot(
             @PathVariable Long id,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Authentication authentication) {
 
-        lotService.validerLot(id);
+        Long userId = utilisateurService.trouverParAuthentication(authentication).getId();
+
+
+        lotService.validerLot(id,userId);
 
         redirectAttributes.addFlashAttribute(
                 "message", "Lot validé avec succès !");
@@ -63,9 +71,13 @@ public class LotController {
     @PostMapping("/{id}/bloquer")
     public String bloquerLot(
             @PathVariable Long id,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Authentication authentication) {
 
-        lotService.bloquerLot(id);
+        Long userId = utilisateurService.trouverParAuthentication(authentication).getId();
+
+
+        lotService.bloquerLot(id,userId);
 
         redirectAttributes.addFlashAttribute(
                 "message", "Lot bloqué avec succès !");
@@ -77,9 +89,13 @@ public class LotController {
     @PostMapping("/{id}/debloquer")
     public String debloquerLot(
             @PathVariable Long id,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Authentication authentication) {
 
-        lotService.debloquerLot(id);
+        Long userId = utilisateurService.trouverParAuthentication(authentication).getId();
+
+
+        lotService.debloquerLot(id,userId);
 
         redirectAttributes.addFlashAttribute(
                 "message", "Lot débloqué avec succès !");

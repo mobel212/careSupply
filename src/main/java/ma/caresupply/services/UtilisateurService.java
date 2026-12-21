@@ -7,6 +7,8 @@ import ma.caresupply.model.acteurs.Utilisateur;
 import ma.caresupply.model.acteurs.Etablissement;
 import ma.caresupply.repository.UtilisateurRepository;
 import ma.caresupply.repository.EtablissementRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +21,11 @@ public class UtilisateurService {
     private final UtilisateurRepository utilisateurRepository;
     private final EtablissementRepository etablissementRepository;
     private final PasswordEncoder passwordEncoder;
+
+    public Utilisateur trouverParAuthentication(Authentication authentication) {
+        String email = authentication.getName();
+        return   trouverParEmail(email);
+    }
 
     public List<Utilisateur> trouverTous() {
         return utilisateurRepository.findAll();

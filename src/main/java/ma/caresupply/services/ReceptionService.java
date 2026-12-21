@@ -1,29 +1,29 @@
 package ma.caresupply.services;
 
+import lombok.RequiredArgsConstructor;
 import ma.caresupply.model.approvisionnement.LigneCommande;
 import ma.caresupply.model.approvisionnement.LigneReception;
 import ma.caresupply.model.approvisionnement.Reception;
 import ma.caresupply.model.enums.StatutReception;
+import ma.caresupply.model.mongo.EvenementTracabilite;
 import ma.caresupply.repository.ReceptionRepository;
+import ma.caresupply.services.mongo.EvenementTracabiliteService;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class ReceptionService {
     private final ReceptionRepository receptionRepository ;
     private final LigneCommandeService ligneCommandeService ;
-
-    @Autowired
-    public ReceptionService(ReceptionRepository receptionRepository, LigneCommandeService ligneCommandeService) {
-        this.receptionRepository = receptionRepository;
-        this.ligneCommandeService = ligneCommandeService;
-    }
-
+    private final EvenementTracabiliteService evenementTracabiliteService;
     public List<Reception> afficherReceptionsParCommande(Long idCommande){
         return receptionRepository.findAllByCommande_id(idCommande);
     }
@@ -36,8 +36,25 @@ public class ReceptionService {
             LigneCommande lc = reception.getLignes().get(i).getLigneCommande();
             int qteRecue = reception.getLignes().get(i).getQuantiteAcceptee();
             ligneCommandeService.incrementerQteRecueLigneCommande(qteRecue , lc.getId());
-        }
 
+            //traitement pour partie nosql
+            EvenementTracabilite event = new EvenementTracabilite();
+            event.setSourceId(reception.getCommande().getFournisseur().getId());
+            event.setDestinationId(reception.getCommande().getAcheteur().getEtablissement().getId());
+            event.setUtilisateurId(reception.getCommande().getAcheteur().getId());
+            event.setReferenceOperation(reception.getNumeroBonReception());
+            Map<String, Object> details = new HashMap<>();
+            details.put("commandeId", lc.getCommande().getId());
+            if (event.getSourceId() != null) {
+                details.put("fournisseurId", event.getSourceId());
+                details.put("fournisseurNom", reception.getCommande().getFournisseur().getNom());
+            }
+            details.put("quantiteRecue", lc.getQuantiteRecue());
+            details.put("quantiteCommandee", lc.getQuantiteCommandee());
+            details.put("statutReception", reception.getStatut() != null ? reception.getStatut().name() : null);
+            evenementTracabiliteService.enregistrerReception(event);
+
+        }
         return receptionRepository.save(reception);
     }
 
