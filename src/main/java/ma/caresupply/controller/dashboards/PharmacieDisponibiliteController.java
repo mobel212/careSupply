@@ -1,0 +1,28 @@
+package ma.caresupply.controller.dashboards;
+
+import ma.caresupply.services.UtilisateurService;
+import ma.caresupply.services.dashboards.DashboardService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@Controller
+public class PharmacieDisponibiliteController {
+    private final DashboardService dashboards;
+    private final UtilisateurService utilisateurs;
+    public PharmacieDisponibiliteController(DashboardService dashboards, UtilisateurService utilisateurs) {
+        this.dashboards = dashboards; this.utilisateurs = utilisateurs;
+    }
+
+    @GetMapping("/pharmacie/tableau-de-bord")
+    @PreAuthorize("hasRole('PHARMACIEN')")
+    public String tableauDeBord(Authentication authentication, Model model) {
+        var user = utilisateurs.trouverParEmail(authentication.getName());
+        if (user.getEtablissement() == null) throw new IllegalStateException("Aucune pharmacie n'est associée à cet utilisateur.");
+        model.addAttribute("dashboard", dashboards.pharmacien(user.getEtablissement().getId()));
+        model.addAttribute("pageTitle", "Tableau de bord");
+        return "pharmacie/tableau-de-bord";
+    }
+}

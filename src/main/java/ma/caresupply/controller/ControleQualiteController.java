@@ -1,9 +1,12 @@
 package ma.caresupply.controller;
 
 import lombok.RequiredArgsConstructor;
+import ma.caresupply.model.acteurs.Utilisateur;
 import ma.caresupply.model.qualite.ControleQualite;
 import ma.caresupply.services.ControleQualiteService;
 import ma.caresupply.services.LotService;
+import ma.caresupply.services.UtilisateurService;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -16,8 +19,8 @@ public class ControleQualiteController {
 
     private final ControleQualiteService controleQualiteService;
     private final LotService lotService;
+    private final UtilisateurService utilisateurService;
 
-    // 1. Afficher le formulaire d'un nouveau.html contrôle
     @GetMapping("/nouveau.html")
     public String afficherFormulaire(Model model) {
 
@@ -27,17 +30,23 @@ public class ControleQualiteController {
         return "qualite/controle-form";
     }
 
-    // 2. Ajouter un contrôle qualité
     @PostMapping("/ajouter")
     public String ajouterControle(
             @ModelAttribute("controle") ControleQualite controle,
             @RequestParam Long lotId,
+            Authentication authentication,
             RedirectAttributes redirectAttributes) {
+
+        Utilisateur utilisateur =
+                utilisateurService.trouverParEmail(authentication.getName());
+
+        controle.setControleur(utilisateur);
 
         controleQualiteService.ajouterControle(controle, lotId);
 
         redirectAttributes.addFlashAttribute(
-                "message", "Contrôle qualité ajouté avec succès !"
+                "message",
+                "Contrôle qualité ajouté avec succès !"
         );
 
         return "redirect:/qualite/lots";

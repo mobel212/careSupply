@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapports de contr&ocirc;le qualit&eacute; | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="dashboard-content">
+    <div class="page-header">
+        <div><span class="eyebrow">CONTR&Ocirc;LE QUALIT&Eacute;</span><h1>Rapports de contr&ocirc;le qualit&eacute;</h1>
+            <p>Historique des contr&ocirc;les enregistr&eacute;s.</p></div>
+        <a th:href="@{/qualite/tableau-de-bord}" class="btn btn-secondary">Retour au tableau de bord</a>
+    </div>
+    <section class="panel">
+        <div class="panel-header"><h2>Rapports</h2><span class="badge" th:text="${#lists.size(rapports)} + ' rapport(s)'">0 rapport</span></div>
+        <div class="empty-state" th:if="${#lists.isEmpty(rapports)}">Aucun rapport de contr&ocirc;le qualit&eacute; disponible.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(rapports)}">
+            <table><thead><tr><th>R&eacute;f&eacute;rence</th><th>Lot</th><th>Produit</th><th>Date du contr&ocirc;le</th><th>Responsable</th><th>R&eacute;sultat</th><th>Action</th></tr></thead>
+                <tbody><tr th:each="rapport : ${rapports}">
+                    <td class="reference-cell" th:text="${rapport.referenceOperation}"></td>
+                    <td th:text="${rapport.numeroLot}"></td><td th:text="${rapport.designationProduit}"></td>
+                    <td th:text="${rapport.dateControle}"></td>
+                    <td th:text="${rapport.nomUtilisateur != null ? rapport.nomUtilisateur : 'Non renseigné'}"></td>
+                    <td><span class="badge" th:classappend="${rapport.resultat == 'CONFORME'} ? ' badge-success' : ' badge-danger'" th:text="${rapport.resultat}"></span></td>
+                    <td><a th:href="@{/qualite/rapports/{id}(id=${rapport.id})}" class="btn btn-sm btn-secondary">Consulter</a></td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

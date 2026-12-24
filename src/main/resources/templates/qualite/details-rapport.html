@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&eacute;tail du rapport qualit&eacute; | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="dashboard-content">
+    <div class="page-header">
+        <div><span class="eyebrow">RAPPORT DE CONTR&Ocirc;LE</span><h1>D&eacute;tail du rapport qualit&eacute;</h1>
+            <p th:text="${rapport.referenceOperation}">R&eacute;f&eacute;rence</p></div>
+        <a th:href="@{/qualite/rapports}" class="btn btn-secondary">Retour aux rapports</a>
+    </div>
+
+    <section class="panel report-panel">
+        <div class="panel-header"><h2>Informations g&eacute;n&eacute;rales</h2>
+            <span class="badge" th:classappend="${rapport.resultat == 'CONFORME'} ? ' badge-success' : ' badge-danger'" th:text="${rapport.resultat}">R&eacute;sultat</span>
+        </div>
+        <dl class="report-details">
+            <div><dt>Num&eacute;ro du lot</dt><dd th:text="${rapport.numeroLot}"></dd></div>
+            <div><dt>Identifiant du lot</dt><dd th:text="${rapport.lotId}"></dd></div>
+            <div><dt>Produit</dt><dd th:text="${rapport.designationProduit}"></dd></div>
+            <div><dt>Code produit</dt><dd th:text="${rapport.codeProduit}"></dd></div>
+            <div><dt>Date du contr&ocirc;le</dt><dd th:text="${rapport.dateControle}"></dd></div>
+            <div><dt>Responsable</dt><dd th:text="${rapport.nomUtilisateur != null ? rapport.nomUtilisateur : 'Non renseigné'}"></dd></div>
+            <div><dt>Type de contr&ocirc;le</dt><dd th:text="${rapport.typeControle}"></dd></div>
+        </dl>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header"><h2>Observations g&eacute;n&eacute;rales</h2></div>
+        <p class="report-observations" th:text="${rapport.observations != null ? rapport.observations : 'Aucune observation.'}">Aucune observation.</p>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header"><h2>Crit&egrave;res de contr&ocirc;le</h2></div>
+        <div class="empty-state" th:if="${#lists.isEmpty(rapport.criteresControle)}">Aucun d&eacute;tail par crit&egrave;re n’a &eacute;t&eacute; enregistr&eacute; pour ce contr&ocirc;le.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(rapport.criteresControle)}">
+            <table><thead><tr><th>Crit&egrave;re</th><th>R&eacute;sultat</th><th>Commentaire</th></tr></thead>
+                <tbody><tr th:each="critere : ${rapport.criteresControle}"><td th:text="${critere['nom']}"></td><td th:text="${critere['resultat']}"></td><td th:text="${critere['commentaire']}"></td></tr></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

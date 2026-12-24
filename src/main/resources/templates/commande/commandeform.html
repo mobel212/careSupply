@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nouvelle commande</title>
@@ -17,8 +20,11 @@
             color: #dc3545;
         }
     </style>
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
 <div class="container py-5" style="max-width: 1000px;">
 
     <div class="d-flex justify-content-between align-items-center mb-4">

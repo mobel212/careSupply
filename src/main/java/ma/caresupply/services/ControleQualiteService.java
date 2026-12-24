@@ -5,18 +5,34 @@ import ma.caresupply.model.produits.Lot;
 import ma.caresupply.model.qualite.ControleQualite;
 import ma.caresupply.repository.ControleQualiteRepository;
 import ma.caresupply.repository.LotRepository;
+import ma.caresupply.services.mongo.RapportQualiteService;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class ControleQualiteService {
-    private ControleQualiteRepository controleQualiteRepository ;
-    private LotRepository lotRepository;
 
-    public ControleQualite ajouterControle(ControleQualite controle, Long lotId) {
+    private final ControleQualiteRepository controleQualiteRepository;
+    private final LotRepository lotRepository;
+    private final RapportQualiteService rapportQualiteService;
+
+    public ControleQualite ajouterControle(
+            ControleQualite controle,
+            Long lotId) {
+
         Lot lot = lotRepository.findById(lotId)
-                .orElseThrow(() -> new RuntimeException("Lot introuvable"));
+                .orElseThrow(() ->
+                        new RuntimeException("Lot introuvable"));
+
         controle.setLot(lot);
-        return controleQualiteRepository.save(controle);
+
+        // Enregistrement officiel dans PostgreSQL
+        ControleQualite controleSauve =
+                controleQualiteRepository.save(controle);
+
+        // Création automatique du rapport dans MongoDB
+        rapportQualiteService.enregistrer(controleSauve);
+
+        return controleSauve;
     }
 }

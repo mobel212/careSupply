@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface MouvementStockRepository extends JpaRepository<MouvementStock , Long> {
+    java.util.List<MouvementStock> findTop8ByOrderByDateMouvementDesc();
+    java.util.List<MouvementStock> findTop8ByStock_Depot_IdOrderByDateMouvementDesc(Long depotId);
 }

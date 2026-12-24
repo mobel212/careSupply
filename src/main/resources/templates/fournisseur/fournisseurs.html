@@ -2,15 +2,19 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
 <head>
     <meta charset="UTF-8">
     <title>Liste des fournisseurs</title>
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 <h1>Gestion des fournisseurs</h1>
 
-<a th:href="@{/fournisseurs/nouveau}">
+<a th:href="@{/fournisseurs/nouveau.html}" class="btn btn-primary">
     Ajouter un fournisseur
 </a>
 <p th:if="${success}" th:text="${success}"></p>

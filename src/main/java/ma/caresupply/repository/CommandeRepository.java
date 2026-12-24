@@ -11,6 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Repository
 public interface CommandeRepository extends JpaRepository<Commande , Long> {
 
+    long countByStatut(StatutCommande statut);
+    long countByStatutIn(java.util.Collection<StatutCommande> statuts);
+    java.util.List<Commande> findTop8ByOrderByDateCommandeDesc();
+
 //    Commande save(Commande commande);
 
 

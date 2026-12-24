@@ -1,15 +1,40 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
-<nav th:fragment="navbar" class="navbar navbar-expand navbar-dark bg-dark px-3">
-    <a class="navbar-brand" th:href="@{/medicaments}">CareSupply</a>
-    <div class="navbar-nav">
-        <a class="nav-link" th:href="@{/medicaments}">medicaments</a>
-        <a class="nav-link" th:href="@{/commandes}">commandes</a>
-        <a class="nav-link" th:href="@{/receptions}">receptions</a>
-        <a class="nav-link" th:href="@{/fournisseurs}">fournisseurs</a>
-        <a class="nav-link" th:href="@{/qualite/lots}">lots</a>
-    </div>
-</nav>
-</body>
-</html>
+<aside th:fragment="sidebar" class="app-sidebar">
+  <div class="brand"><span class="brand-mark">C</span><span>CareSupply<small>SUPPLY MANAGEMENT</small></span></div>
+  <nav class="side-nav" aria-label="Navigation principale">
+    <section sec:authorize="hasRole('ADMINISTRATEUR')"><h2>Administration</h2>
+      <a th:href="@{/admin/tableau-de-bord}"><span>00</span>Tableau de bord</a>
+      <a th:href="@{/admin/utilisateurs}"><span>01</span>Utilisateurs</a><a th:href="@{/admin/utilisateurs/nouveau}"><span>+</span>Ajouter un utilisateur</a><a th:href="@{/admin/etablissements}"><span>02</span>&Eacute;tablissements</a><a th:href="@{/admin/etablissements/nouveau}"><span>+</span>Ajouter un &eacute;tablissement</a><a th:href="@{/fournisseurs}"><span>03</span>Fournisseurs</a>
+    </section>
+    <section sec:authorize="hasRole('ACHETEUR')"><h2>Achats</h2>
+      <a th:href="@{/acheteur/tableau-de-bord}"><span>00</span>Tableau de bord</a>
+      <a th:href="@{/medicaments}"><span>01</span>Catalogue des produits</a><a th:href="@{/fournisseurs}"><span>02</span>Fournisseurs</a><a th:href="@{/commandes}"><span>03</span>Commandes</a><a th:href="@{/commandes/nouvelle}"><span>+</span>Nouvelle commande</a>
+    </section>
+    <section sec:authorize="hasRole('GESTIONNAIRE_DEPOT')"><h2>Gestion du d&eacute;p&ocirc;t</h2>
+      <a th:href="@{/depot/tableau-de-bord}"><span>00</span>Tableau de bord</a>
+      <a th:href="@{/receptions}"><span>01</span>R&eacute;ceptions</a><a th:href="@{/receptions/en-attente}"><span>02</span>R&eacute;ceptions en attente</a><a th:href="@{/receptions/ajouter}"><span>+</span>Nouvelle r&eacute;ception</a><h2 class="nav-subhead">Transferts</h2><a th:href="@{/transferts/demandes}"><span>03</span>Demandes &agrave; traiter</a>
+    </section>
+    <section sec:authorize="hasRole('RESPONSABLE_QUALITE')"><h2>Contr&ocirc;le qualit&eacute;</h2>
+      <a th:href="@{/qualite/tableau-de-bord}"><span>00</span>Tableau de bord</a>
+      <a th:href="@{/qualite/lots}"><span>01</span>Tous les lots</a><a th:href="@{/qualite/lots/a-controler}"><span>02</span>Lots &agrave; contr&ocirc;ler</a><a th:href="@{/qualite/controles/nouveau.html}"><span>+</span>Nouveau contr&ocirc;le</a><a th:href="@{/qualite/rappels}"><span>03</span>Rappels</a><a th:href="@{/qualite/rappels/nouveau.html}"><span>+</span>Nouveau rappel</a>
+      <a th:href="@{/qualite/rapports}"><span>04</span>Rapports qualit&eacute;</a>
+    </section>
+    <section sec:authorize="hasRole('PHARMACIEN')"><h2>Gestion de la pharmacie</h2>
+      <a th:href="@{/pharmacie/tableau-de-bord}"><span>00</span>Tableau de bord</a>
+      <a th:href="@{/medicaments}"><span>01</span>Catalogue des produits</a><a th:href="@{/transferts}"><span>02</span>Mes transferts</a><a th:href="@{/transferts/nouveau}"><span>+</span>Nouvelle demande de transfert</a>
+    </section>
+    <section sec:authorize="hasRole('AUDITEUR')"><h2>Audit et tra&ccedil;abilit&eacute;</h2>
+      <a th:href="@{/audit/tableau-de-bord}"><span>00</span>Tableau de bord</a>
+      <a th:href="@{/audit/operations}"><span>01</span>Op&eacute;rations</a>
+      <a th:href="@{/qualite/rapports}"><span>02</span>Rapports qualit&eacute;</a>
+    </section>
+    <section sec:authorize="isAuthenticated()"><h2>Compte</h2><a th:href="@{/mon-compte}"><span>ME</span>Mon compte</a></section>
+  </nav>
+  <div class="sidebar-foot"><span class="status-dot"></span> Environnement s&eacute;curis&eacute;</div>
+</aside>
+<header th:fragment="topbar" class="topbar"><button class="menu-toggle" type="button" aria-label="Ouvrir le menu" onclick="document.body.classList.toggle('nav-open')">&#9776;</button><div class="topbar-context"><span class="eyebrow">ESPACE DE TRAVAIL</span><strong th:text="${pageTitle ?: 'CareSupply'}">CareSupply</strong></div><div class="user-menu"><span class="avatar" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">U</span><span class="user-meta"><strong sec:authentication="name">Utilisateur</strong><small sec:authorize="hasRole('ADMINISTRATEUR')">Administrateur</small><small sec:authorize="hasRole('ACHETEUR')">Acheteur</small><small sec:authorize="hasRole('GESTIONNAIRE_DEPOT')">Gestionnaire de d&eacute;p&ocirc;t</small><small sec:authorize="hasRole('RESPONSABLE_QUALITE')">Responsable qualit&eacute;</small><small sec:authorize="hasRole('PHARMACIEN')">Pharmacien</small><small sec:authorize="hasRole('AUDITEUR')">Auditeur</small></span><form th:action="@{/logout}" method="post"><button class="logout" type="submit" title="Se d&eacute;connecter">&#8599;</button></form></div></header>
+<div th:fragment="alerts" class="global-alerts"><div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div><div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}"></div></div>
+<div th:fragment="navbar" th:remove="tag"><aside th:replace="~{fragments/navbar :: sidebar}"></aside><header th:replace="~{fragments/navbar :: topbar}"></header><div th:replace="~{fragments/navbar :: alerts}"></div></div>
+</body></html>

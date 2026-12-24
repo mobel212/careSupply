@@ -18,6 +18,13 @@ public interface TransfertRepository extends JpaRepository<Transfert , Long> {
 
     List<Transfert> findAllByDestination_Id(Long id);
 
+    long countByOrigine_IdAndStatut(Long id, StatutTransfert statut);
+    long countByDestination_IdAndStatut(Long id, StatutTransfert statut);
+    long countByDestination_Id(Long id);
+    long countByDestination_IdAndStatutIn(Long id, java.util.Collection<StatutTransfert> statuts);
+    List<Transfert> findTop8ByDestination_IdOrderByDateDemandeDesc(Long id);
+    List<Transfert> findTop8ByOrigine_IdOrderByDateDemandeDesc(Long id);
+
     @Transactional
     @Modifying
     @Query("update Transfert t set t.statut = ?1 where t.id = ?2")

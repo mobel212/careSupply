@@ -2,6 +2,9 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historique du lot - CareSupply</title>
@@ -90,9 +93,12 @@
             text-decoration: underline;
         }
     </style>
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 
 <body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
 
 <div class="container py-4">
 

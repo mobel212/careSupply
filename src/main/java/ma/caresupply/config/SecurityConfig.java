@@ -3,11 +3,14 @@ package ma.caresupply.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder(){
@@ -17,8 +20,25 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http ) throws Exception{
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login","/css/","/js/","/images/**").permitAll()
-                .anyRequest().authenticated()
+                        .requestMatchers("/login", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers("/admin/tableau-de-bord", "/admin/**").hasRole("ADMINISTRATEUR")
+                        .requestMatchers("/acheteur/**").hasRole("ACHETEUR")
+                        .requestMatchers("/commandes/nouvelle", "/commandes/ajouter", "/commandes/annuler/**").hasRole("ACHETEUR")
+                        .requestMatchers(HttpMethod.GET, "/commandes/{id}").hasAnyRole("ACHETEUR", "GESTIONNAIRE_DEPOT")
+                        .requestMatchers("/commandes/**").hasRole("ACHETEUR")
+                        .requestMatchers("/depot/**", "/receptions/**", "/stocks/**", "/mouvements-stock/**")
+                            .hasRole("GESTIONNAIRE_DEPOT")
+                        .requestMatchers("/qualite/rapports", "/qualite/rapports/**")
+                            .hasAnyRole("RESPONSABLE_QUALITE", "AUDITEUR")
+                        .requestMatchers("/qualite/**").hasRole("RESPONSABLE_QUALITE")
+                        .requestMatchers("/pharmacie/**").hasRole("PHARMACIEN")
+                        .requestMatchers("/audit/**").hasRole("AUDITEUR")
+                        .requestMatchers("/transferts/**").hasAnyRole("GESTIONNAIRE_DEPOT", "PHARMACIEN")
+                        .requestMatchers("/medicaments/**").hasAnyRole("ACHETEUR", "PHARMACIEN")
+                        .requestMatchers("/fournisseurs/nouveau.html", "/fournisseurs/ajouter", "/fournisseurs/modifier/**", "/fournisseurs/supprimer/**")
+                            .hasRole("ADMINISTRATEUR")
+                        .requestMatchers("/fournisseurs/**").hasAnyRole("ADMINISTRATEUR", "ACHETEUR")
+                        .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
@@ -31,11 +51,11 @@ public class SecurityConfig {
                             } else if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ACHETEUR"))) {
                                 response.sendRedirect("/acheteur/tableau-de-bord");
                             } else if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_GESTIONNAIRE_DEPOT"))) {
-                                response.sendRedirect("/transferts/demandes");
+                                response.sendRedirect("/depot/tableau-de-bord");
                             } else if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_RESPONSABLE_QUALITE"))) {
                                 response.sendRedirect("/qualite/tableau-de-bord");
                             } else if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_PHARMACIEN"))) {
-                                response.sendRedirect("/transferts");
+                                response.sendRedirect("/pharmacie/tableau-de-bord");
                             } else if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_AUDITEUR"))) {
                                 response.sendRedirect("/audit/tableau-de-bord");
                             }

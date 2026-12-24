@@ -35,7 +35,7 @@ public class TransfertController {
 
     //pour pharmacien
     @GetMapping
-    //@PreAuthorize("hasRole('PHARMACIEN')")
+    @PreAuthorize("hasRole('PHARMACIEN')")
     public String afficherMesDemandes(Authentication authentication , Model model){
         String email = authentication.getName();
         Utilisateur user =  utilisateurService.trouverParEmail(email);
@@ -47,6 +47,7 @@ public class TransfertController {
     }
 
     @GetMapping("/nouveau" )
+    @PreAuthorize("hasRole('PHARMACIEN')")
     public String formulaireDemande(Model model){
         transfertService.loadInfosForm(model);
         model.addAttribute("demande" , new TransfertDTO());
@@ -54,6 +55,7 @@ public class TransfertController {
     }
 
     @PostMapping("ajouter")
+    @PreAuthorize("hasRole('PHARMACIEN')")
     public String enregistrerDemande(@ModelAttribute TransfertDTO demandeTransfertDTO , Model model , Authentication authentication){
         String email = authentication.getName();
         Utilisateur user = utilisateurService.trouverParEmail(email);
@@ -70,6 +72,7 @@ public class TransfertController {
     }
 
     @PostMapping("/{id}/annuler")
+    @PreAuthorize("hasRole('PHARMACIEN')")
     public String annulerDemande(@PathVariable Long id, RedirectAttributes redirectAttributes){
         boolean isCancelled = transfertService.annulerTransfert(id);
         if (isCancelled) {
@@ -82,6 +85,7 @@ public class TransfertController {
 
 
     @GetMapping("/{id}/reception")
+    @PreAuthorize("hasRole('PHARMACIEN')")
     public String afficherFormulaireReception(
             @PathVariable Long id,
             Model model) {
@@ -95,6 +99,7 @@ public class TransfertController {
     }
 
     @PostMapping("/{id}/confirmer-reception")
+    @PreAuthorize("hasRole('PHARMACIEN')")
     public String confirmerReception(
             @PathVariable Long id,
             @RequestParam("detailLotTransfertIds") List<Long> detailIds,
@@ -143,6 +148,7 @@ public class TransfertController {
 
     //pour pharmacien et pour gestionnaire de depot remplace /id/traiter
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PHARMACIEN', 'GESTIONNAIRE_DEPOT')")
     public String afficherDetailsTransfert(@PathVariable Long id , Model model){
 
         model.addAttribute("transfert" , transfertService.afficherTransfert(id)) ;
@@ -159,6 +165,7 @@ public class TransfertController {
     // Partie gestionnaire de dépôt
 
     @GetMapping("/demandes")
+    @PreAuthorize("hasRole('GESTIONNAIRE_DEPOT')")
     public String demandesRecuesParDepot(Authentication authentication , Model model){
         String email = authentication.getName();
         Utilisateur user =  utilisateurService.trouverParEmail(email);
@@ -171,6 +178,7 @@ public class TransfertController {
 
 
     @PostMapping("/{id}/valider")
+    @PreAuthorize("hasRole('GESTIONNAIRE_DEPOT')")
     public String validerDemande(
             @PathVariable Long id,
             RedirectAttributes redirectAttributes) {
@@ -191,6 +199,7 @@ public class TransfertController {
     }
 
     @PostMapping("/{id}/refuser")
+    @PreAuthorize("hasRole('GESTIONNAIRE_DEPOT')")
     public String refuserDemande(
             @PathVariable Long id,
             RedirectAttributes redirectAttributes) {
@@ -211,6 +220,7 @@ public class TransfertController {
     }
 
     @GetMapping("/{id}/preparation")
+    @PreAuthorize("hasRole('GESTIONNAIRE_DEPOT')")
     public String afficherFormulairePreparation(
             @PathVariable Long id, Model model) {
 
@@ -241,6 +251,7 @@ public class TransfertController {
 
 
     @PostMapping("/{id}/preparer")
+    @PreAuthorize("hasRole('GESTIONNAIRE_DEPOT')")
     public String preparerTransfert(
             @PathVariable Long id,
             @RequestParam(value = "lotIds", required = false) List<Long> lotIds,
@@ -275,6 +286,7 @@ public class TransfertController {
     }
 
     @PostMapping("/{id}/expedier")
+    @PreAuthorize("hasRole('GESTIONNAIRE_DEPOT')")
     public String expedierTransfert(
             @PathVariable Long id,
             RedirectAttributes redirectAttributes) {

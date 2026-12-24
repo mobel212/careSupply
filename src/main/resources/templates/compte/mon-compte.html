@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | CareSupply'">Mon compte | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="dashboard-content account-content">
+    <div class="page-header">
+        <div><span class="eyebrow">ESPACE PERSONNEL</span><h1 th:text="${pageTitle}">Mon compte</h1>
+            <p>Consultez les informations associées à votre compte.</p></div>
+    </div>
+
+    <nav class="account-tabs" aria-label="Sections du compte">
+        <a th:href="@{/mon-compte/profil}" th:classappend="${ongletCompte == 'profil' ? ' active' : ''}" th:attr="aria-current=${ongletCompte == 'profil' ? 'page' : null}">Mon profil</a>
+        <a th:href="@{/mon-compte/etablissement}" th:classappend="${ongletCompte == 'etablissement' ? ' active' : ''}" th:attr="aria-current=${ongletCompte == 'etablissement' ? 'page' : null}">Mon &eacute;tablissement</a>
+    </nav>
+
+    <section class="account-card" th:if="${ongletCompte == 'profil'}">
+        <div class="account-card-heading"><span class="account-icon" aria-hidden="true">&#9673;</span><div><h2>Informations du profil</h2><p>Informations du compte authentifi&eacute;.</p></div></div>
+        <dl class="account-details">
+            <div><dt>Nom</dt><dd th:text="${compte.nom}">Nom</dd></div>
+            <div><dt>Adresse e-mail</dt><dd th:text="${compte.email}">email@example.com</dd></div>
+            <div><dt>Identifiant de connexion</dt><dd th:text="${compte.email}">email@example.com</dd></div>
+            <div><dt>R&ocirc;le</dt><dd><span class="badge" th:text="${compte.role}">ROLE</span></dd></div>
+            <div><dt>Statut du compte</dt><dd><span class="badge" th:classappend="${compte.actif ? ' badge-success' : ' badge-warning'}" th:text="${compte.actif ? 'Actif' : 'Inactif'}">Actif</span></dd></div>
+        </dl>
+    </section>
+
+    <section class="account-card" th:if="${ongletCompte == 'etablissement'}">
+        <div class="account-card-heading"><span class="account-icon" aria-hidden="true">&#8962;</span><div><h2>Informations de l’&eacute;tablissement</h2><p>Informations associ&eacute;es &agrave; votre compte utilisateur.</p></div></div>
+        <div class="account-empty" th:if="${!compte.avecEtablissement}"><span aria-hidden="true">&#8505;</span><p>Aucun &eacute;tablissement n’est associ&eacute; &agrave; votre compte.</p></div>
+        <dl class="account-details" th:if="${compte.avecEtablissement}">
+            <div><dt>Nom</dt><dd th:text="${compte.nomEtablissement}">Nom de l’établissement</dd></div>
+            <div><dt>Adresse</dt><dd th:text="${compte.adresseEtablissement ?: 'Non renseignée'}">Adresse</dd></div>
+            <div><dt>Type</dt><dd th:text="${compte.typeEtablissement}">Type</dd></div>
+            <div th:if="${compte.libelleInformationComplementaire != null}"><dt th:text="${compte.libelleInformationComplementaire}">Information</dt><dd th:text="${compte.informationComplementaire}">Détail</dd></div>
+        </dl>
+    </section>
+</main>
+</body>
+</html>

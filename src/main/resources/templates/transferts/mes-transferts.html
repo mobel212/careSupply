@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
     <meta charset="UTF-8"/>
     <title>Mes demandes de transfert</title>
     <style>
@@ -46,8 +49,11 @@
         .qte strong{font-size:15px}
         .card-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
     </style>
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
 
 <div class="page">
 
