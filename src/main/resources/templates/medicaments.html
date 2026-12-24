@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/css/style.css}">
@@ -12,7 +12,7 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 <div class="container mt-4">
-    <div class="page-header"><div><h1>Catalogue des produits</h1><p>Consultez les produits du catalogue.</p></div></div>
+    <div class="page-header"><div><h1>Catalogue des produits</h1><p>Consultez les produits et leurs prix unitaires.</p></div><a sec:authorize="hasRole('ADMINISTRATEUR')" class="btn btn-primary" th:href="@{/medicaments/nouveau}">Ajouter un produit</a></div>
 
     <form th:action="@{/medicaments}" method="get" class="row g-2 mb-3">
         <div class="col-auto">
@@ -28,7 +28,7 @@
     <table class="table table-striped">
         <thead>
         <tr><th>ID</th><th>Produit</th><th>Code</th><th>Cat&eacute;gorie</th>
-            <th>Conservation</th><th>R&egrave;gles particuli&egrave;res</th></tr>
+            <th>Conservation</th><th>Prix unitaire</th><th>R&egrave;gles particuli&egrave;res</th><th></th></tr>
         </thead>
         <tbody>
         <tr th:each="b : ${listeMedicaments}">
@@ -37,7 +37,9 @@
             <td th:text="${b.code}"></td>
             <td th:text="${b.categorie}"></td>
             <td th:text="${b.conditionsConservation}"></td>
+            <td class="price-cell" th:text="${#numbers.formatDecimal(b.prix, 1, 2)} + ' MAD'"></td>
             <td th:text="${b.soumisReglesParticulieres} ? 'Oui' : 'Non'"></td>
+            <td class="actions"><a class="btn btn-sm btn-secondary" th:href="@{/medicaments/{id}(id=${b.id})}">D&eacute;tails</a><a sec:authorize="hasRole('ADMINISTRATEUR')" class="btn btn-sm btn-secondary" th:href="@{/medicaments/{id}/modifier(id=${b.id})}">Modifier</a></td>
         </tr>
         </tbody>
     </table>

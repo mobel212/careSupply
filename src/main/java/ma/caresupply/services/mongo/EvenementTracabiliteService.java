@@ -56,7 +56,10 @@ public class EvenementTracabiliteService {
                     "L'événement ne peut pas être null.");
         }
         evenementTracabilite.setTypeEvenement("RECEPTIONNE");
-        return enregistrer(evenementTracabilite);
+        if (evenementTracabilite.getDateEvenement() == null) {
+            evenementTracabilite.setDateEvenement(Instant.now());
+        }
+        return repository.save(evenementTracabilite);
     }
 
     // Récupérer tous les événements

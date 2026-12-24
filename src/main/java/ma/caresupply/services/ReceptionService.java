@@ -3,6 +3,7 @@ package ma.caresupply.services;
 import lombok.RequiredArgsConstructor;
 import ma.caresupply.model.approvisionnement.LigneCommande;
 import ma.caresupply.model.approvisionnement.LigneReception;
+import ma.caresupply.model.approvisionnement.Commande;
 import ma.caresupply.model.approvisionnement.Reception;
 import ma.caresupply.model.enums.StatutReception;
 import ma.caresupply.model.mongo.EvenementTracabilite;
@@ -24,6 +25,7 @@ public class ReceptionService {
     private final ReceptionRepository receptionRepository ;
     private final LigneCommandeService ligneCommandeService ;
     private final EvenementTracabiliteService evenementTracabiliteService;
+    private final CommandeService commandeService;
     public List<Reception> afficherReceptionsParCommande(Long idCommande){
         return receptionRepository.findAllByCommande_id(idCommande);
     }
@@ -31,23 +33,39 @@ public class ReceptionService {
     public List<Reception> afficherAllReceptions(){
         return receptionRepository.findAll();
     }
+    @Transactional
     public Reception ajouterReception(Reception reception){
+        if (reception.getCommande() == null || reception.getCommande().getId() == null) {
+            throw new IllegalArgumentException("La commande est obligatoire pour enregistrer une réception.");
+        }
+        Commande commande = commandeService.getById(reception.getCommande().getId());
+        reception.setCommande(commande);
         for (int i=0 ; i< reception.getLignes().size() ; i++){
-            LigneCommande lc = reception.getLignes().get(i).getLigneCommande();
+            LigneReception ligneReception = reception.getLignes().get(i);
+            if (ligneReception.getLigneCommande() == null || ligneReception.getLigneCommande().getId() == null) {
+                throw new IllegalArgumentException("Une ligne de commande est obligatoire pour chaque ligne reçue.");
+            }
+            LigneCommande lc = ligneCommandeService.getById(ligneReception.getLigneCommande().getId());
+            if (lc.getCommande() == null || !commande.getId().equals(lc.getCommande().getId())) {
+                throw new IllegalArgumentException("La ligne de commande ne correspond pas à la commande sélectionnée.");
+            }
+            ligneReception.setLigneCommande(lc);
             int qteRecue = reception.getLignes().get(i).getQuantiteAcceptee();
             ligneCommandeService.incrementerQteRecueLigneCommande(qteRecue , lc.getId());
 
             //traitement pour partie nosql
             EvenementTracabilite event = new EvenementTracabilite();
-            event.setSourceId(reception.getCommande().getFournisseur().getId());
-            event.setDestinationId(reception.getCommande().getAcheteur().getEtablissement().getId());
-            event.setUtilisateurId(reception.getCommande().getAcheteur().getId());
+            event.setSourceId(commande.getFournisseur() != null ? commande.getFournisseur().getId() : null);
+            event.setDestinationId(commande.getDepot() != null ? commande.getDepot().getId() : null);
+            event.setUtilisateurId(commande.getAcheteur() != null ? commande.getAcheteur().getId() : null);
+            event.setProduitId(lc.getProduit() != null ? lc.getProduit().getId() : null);
+            event.setQuantite(qteRecue);
             event.setReferenceOperation(reception.getNumeroBonReception());
             Map<String, Object> details = new HashMap<>();
             details.put("commandeId", lc.getCommande().getId());
             if (event.getSourceId() != null) {
                 details.put("fournisseurId", event.getSourceId());
-                details.put("fournisseurNom", reception.getCommande().getFournisseur().getNom());
+                details.put("fournisseurNom", commande.getFournisseur().getNom());
             }
             details.put("quantiteRecue", lc.getQuantiteRecue());
             details.put("quantiteCommandee", lc.getQuantiteCommandee());

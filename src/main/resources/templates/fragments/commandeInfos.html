@@ -70,17 +70,14 @@
                 <td th:text="${iter.index + 1}">1</td>
                 <td th:text="${l.produit != null ? l.produit.designation : '-'}">Produit</td>
                 <td class="text-end" th:text="${l.quantiteCommandee}">0</td>
-                <td class="text-end" th:text="${l.prixUnitaire}">0.00</td>
-                <!--                    <td class="text-end"-->
-                <!--                        th:text="${l.prixUnitaire != null ? l.prixUnitaire.multiply(T(java.math.BigDecimal).valueOf(l.quantiteCommandee)) : '-'}">-->
-                <!--                        0.00-->
-                <!--                    </td>-->
+                <td class="text-end" th:text="${l.prixUnitaire == null ? '—' : #numbers.formatDecimal(l.prixUnitaire, 1, 2) + ' MAD'}">—</td>
+                <td class="text-end" th:text="${l.sousTotal == null ? '—' : #numbers.formatDecimal(l.sousTotal, 1, 2) + ' MAD'}">—</td>
             </tr>
             </tbody>
             <tfoot>
             <tr class="fw-bold">
                 <td colspan="4" class="text-end">Montant total</td>
-                <td class="text-end" th:text="${commande.montantTotal}">0.00</td>
+                <td class="text-end" th:text="${commande.montantTotal == null ? '—' : #numbers.formatDecimal(commande.montantTotal, 1, 2) + ' MAD'}">—</td>
             </tr>
             </tfoot>
         </table>

@@ -1,5 +1,6 @@
 package ma.caresupply.services;
 
+import jakarta.persistence.EntityNotFoundException;
 import ma.caresupply.model.approvisionnement.LigneCommande;
 import ma.caresupply.repository.LigneCommandeRepository;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,11 @@ public class LigneCommandeService {
         int qteRestante = ligneCommande.getQuantiteCommandee() - ligneCommande.getQuantiteRecue() ;
         return  qteRestante;
 
+    }
+
+    public LigneCommande getById(Long idLigneCommande) {
+        return ligneCommandeRepository.findById(idLigneCommande)
+                .orElseThrow(() -> new EntityNotFoundException("Ligne de commande introuvable : " + idLigneCommande));
     }
 
     public void incrementerQteRecueLigneCommande(int qteRecue , Long idLigneCommande){

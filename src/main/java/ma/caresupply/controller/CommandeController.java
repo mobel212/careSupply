@@ -37,30 +37,89 @@ public class CommandeController {
     @GetMapping("/nouvelle")
     public String nouvelleCommande(Model model){
         model.addAttribute("commande", new Commande());
+        chargerReferentiels(model);
+        model.addAttribute("pageTitle", "Nouvelle commande");
+        model.addAttribute("formAction", "/commandes/ajouter");
+        return "commande/commandeform";
+    }
+
+    private void chargerReferentiels(Model model) {
         model.addAttribute("fournisseurs" , commandeService.getListeFournisseurs());
         model.addAttribute("depots" , commandeService.getListeDepots());
         model.addAttribute("produits" , produitService.getListeMedicaments()) ;
-        return "commande/commandeform";
     }
 
     @PostMapping("ajouter")
     public String ajouterCommande(@ModelAttribute("commande") Commande commande,
                                   BindingResult result ,Model model){
 
-        commandeService.enregistrerLignesCommandes(commande , result);
+        Commande commandeCalculee = commandeService.preparerCommande(commande, null, result);
 
         // 3. Si erreurs : recharger les listes et revenir au formulaire
         if (result.hasErrors()) {
-            nouvelleCommande(model);
+            chargerReferentiels(model);
+            chargerPrixAffichage(commande, null);
+            model.addAttribute("commande", commande);
+            model.addAttribute("pageTitle", "Nouvelle commande");
+            model.addAttribute("formAction", "/commandes/ajouter");
             return "commande/commandeform";
         }
 
-        commande.setDateCommande(LocalDate.now());
-        commande.setStatut(StatutCommande.EN_ATTENTE);
+        commandeCalculee.setDateCommande(LocalDate.now());
+        commandeCalculee.setStatut(StatutCommande.EN_ATTENTE);
         //Utilisateur user = get the user from session after auth
         //commande.setAcheteur(user);
-        commandeService.save(commande);
+        commandeService.save(commandeCalculee);
         return "redirect:/commandes";
+    }
+
+    @GetMapping("/{id}/modifier")
+    public String modifierCommande(@PathVariable Long id, Model model) {
+        Commande commande = commandeService.getById(id);
+        if (commande.getStatut() != StatutCommande.EN_ATTENTE && commande.getStatut() != StatutCommande.EN_COURS)
+            return "redirect:/commandes/" + id;
+        model.addAttribute("commande", commande);
+        chargerReferentiels(model);
+        model.addAttribute("pageTitle", "Modifier la commande");
+        model.addAttribute("formAction", "/commandes/" + id + "/modifier");
+        return "commande/commandeform";
+    }
+
+    @PostMapping("/{id}/modifier")
+    public String enregistrerModification(@PathVariable Long id,
+            @ModelAttribute("commande") Commande soumise, BindingResult result, Model model) {
+        Commande existante = commandeService.getById(id);
+        if (existante.getStatut() != StatutCommande.EN_ATTENTE && existante.getStatut() != StatutCommande.EN_COURS)
+            return "redirect:/commandes/" + id;
+        Commande calculee = commandeService.preparerCommande(soumise, existante, result);
+        if (result.hasErrors()) {
+            soumise.setId(id);
+            chargerPrixAffichage(soumise, existante);
+            model.addAttribute("commande", soumise);
+            chargerReferentiels(model);
+            model.addAttribute("pageTitle", "Modifier la commande");
+            model.addAttribute("formAction", "/commandes/" + id + "/modifier");
+            return "commande/commandeform";
+        }
+        commandeService.save(calculee);
+        return "redirect:/commandes/" + id;
+    }
+
+    private void chargerPrixAffichage(Commande soumise, Commande existante) {
+        if (soumise.getLignes() == null) return;
+        for (var ligne : soumise.getLignes()) {
+            if (ligne.getProduit() == null || ligne.getProduit().getId() == null) {
+                ligne.setPrixUnitaire(java.math.BigDecimal.ZERO.setScale(2));
+                continue;
+            }
+            var ancienne = existante == null || ligne.getId() == null ? null : existante.getLignes().stream()
+                    .filter(candidate -> ligne.getId().equals(candidate.getId()))
+                    .findFirst().orElse(null);
+            boolean memeProduit = ancienne != null && ancienne.getProduit() != null
+                    && ligne.getProduit().getId().equals(ancienne.getProduit().getId());
+            if (memeProduit) ligne.setPrixUnitaire(ancienne.getPrixUnitaire());
+            else ligne.setPrixUnitaire(ligne.getProduit().getPrix());
+        }
     }
 
 

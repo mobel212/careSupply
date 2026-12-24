@@ -51,9 +51,10 @@
             <td>
                 <span class="badge bg-secondary" th:text="${c.statut}">STATUT</span>
             </td>
-            <td class="text-end" th:text="${c.montantTotal}">0.00</td>
+            <td class="text-end" th:text="${#numbers.formatDecimal(c.montantTotal, 1, 2)} + ' MAD'">0.00 MAD</td>
             <td class="text-end">
                 <a th:href="@{/commandes/{id}(id=${c.id})}" class="btn btn-sm btn-outline-secondary">Voir</a>
+                <a th:if="${c.statut.name() == 'EN_ATTENTE' or c.statut.name() == 'EN_COURS'}" th:href="@{/commandes/{id}/modifier(id=${c.id})}" class="btn btn-sm btn-outline-primary">Modifier</a>
                 <form th:action="@{/commandes/annuler/{id}(id=${c.id})}" method="post" class="d-inline"
                       onsubmit="return confirm('annuler cette commande ?');">
                     <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>

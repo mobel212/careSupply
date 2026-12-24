@@ -20,6 +20,7 @@
         <h2>Commande n° <span th:text="${commande.id}">1</span></h2>
         <div class="d-flex gap-2">
             <a th:href="@{/commandes}" class="btn btn-outline-secondary">&larr; Retour</a>
+            <a th:if="${commande.statut.name() == 'EN_ATTENTE' or commande.statut.name() == 'EN_COURS'}" th:href="@{/commandes/{id}/modifier(id=${commande.id})}" class="btn btn-outline-primary">Modifier la commande</a>
         </div>
     </div>
 
@@ -60,7 +61,7 @@
     </div>
 
     <!-- ===== Zone suppression ===== -->
-    <form th:action="@{/commandes/annuler/{id}(id=${commande.id})}" method="post"
+    <form th:if="${commande.statut.name() == 'EN_ATTENTE' or commande.statut.name() == 'EN_COURS'}" th:action="@{/commandes/annuler/{id}(id=${commande.id})}" method="post"
           onsubmit="return confirm('Supprimer cette commande ?');">
         <button type="submit" class="btn btn-outline-danger">Annuler la commande</button>
     </form>
