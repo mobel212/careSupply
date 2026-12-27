@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 
 
 @Controller
-@RequestMapping("/medicaments")
+@RequestMapping({"/medicaments", "/produits"})
 public class ProduitController {
     private final ProduitService produitService ;
 

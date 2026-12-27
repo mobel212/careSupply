@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correction de stock | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">GESTION DU D&Eacute;P&Ocirc;T</span>
+            <h1>Correction de stock</h1>
+            <p>Ajustez la quantit&eacute; physique d&rsquo;un lot avec tra&ccedil;abilit&eacute; compl&egrave;te et justification obligatoire.</p>
+        </div>
+        <a th:href="@{/stocks}" class="btn btn-secondary">&larr; Retour aux stocks</a>
+    </div>
+
+    <section class="panel" style="max-width: 760px;">
+        <div class="panel-header">
+            <h2>Nouvel ajustement d&rsquo;inventaire</h2>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(stocks)}">
+            Aucune ligne de stock disponible &agrave; corriger.
+        </div>
+        <form th:unless="${#lists.isEmpty(stocks)}"
+              th:action="@{/stocks/correction}"
+              th:object="${correctionForm}"
+              method="post">
+            <div class="form-grid">
+                <div class="form-field full-width">
+                    <label for="stockId" class="required-label">Ligne de stock (Produit / Lot)</label>
+                    <select id="stockId" th:field="*{stockId}" required>
+                        <option value="">-- S&eacute;lectionner un stock --</option>
+                        <option th:each="s : ${stocks}"
+                                th:value="${s.id}"
+                                th:attr="data-physique=${s.quantitePhysique}"
+                                th:text="${(s.lot != null and s.lot.produit != null ? s.lot.produit.designation : 'Produit')
+                                    + ' — Lot ' + (s.lot != null ? s.lot.numeroLot : '-')
+                                    + ' (Physique : ' + s.quantitePhysique
+                                    + ', R&eacute;serv&eacute; : ' + s.quantiteReservee + ')'}"></option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="nouvelleQuantite" class="required-label">Nouvelle quantit&eacute; physique</label>
+                    <input id="nouvelleQuantite" type="number" min="0" th:field="*{nouvelleQuantite}" required>
+                    <span class="form-help">Doit &ecirc;tre sup&eacute;rieure ou &eacute;gale &agrave; la quantit&eacute; r&eacute;serv&eacute;e.</span>
+                </div>
+
+                <div class="form-field full-width">
+                    <label for="motif" class="required-label">Motif de la correction</label>
+                    <textarea id="motif" rows="3" th:field="*{motif}"
+                              placeholder="Ex : &Eacute;cart constat&eacute; lors de l'inventaire physique, casse, perte..." required></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer la correction</button>
+                <a th:href="@{/stocks}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+<script>
+    const sel = document.getElementById('stockId');
+    const qty = document.getElementById('nouvelleQuantite');
+    if (sel && qty) {
+        sel.addEventListener('change', () => {
+            const opt = sel.options[sel.selectedIndex];
+            if (opt && opt.dataset.physique !== undefined) {
+                qty.value = opt.dataset.physique;
+            }
+        });
+    }
+</script>
+</body>
+</html>

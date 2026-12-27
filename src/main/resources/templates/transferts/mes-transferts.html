@@ -1,150 +1,70 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes transferts | CareSupply</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-
-    <meta charset="UTF-8"/>
-    <title>Mes demandes de transfert</title>
-    <style>
-        *{box-sizing:border-box}
-        body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-            background:#f5f6f8;color:#1f2328;line-height:1.5}
-        .page{max-width:900px;margin:0 auto;padding:32px 20px}
-        .header{display:flex;justify-content:space-between;align-items:center;
-            gap:16px;flex-wrap:wrap;margin-bottom:24px}
-        .header h1{margin:0;font-size:26px}
-        .subtitle{margin:4px 0 0;color:#6b7280;font-size:14px}
-        .btn-primary,.btn-secondary,.btn-danger{display:inline-block;padding:9px 16px;
-            border-radius:6px;font-size:14px;font-weight:600;text-decoration:none;
-            cursor:pointer;border:1px solid transparent;transition:.15s}
-        .btn-primary{background:#2563eb;color:#fff}
-        .btn-primary:hover{background:#1d4ed8}
-        .btn-secondary{background:#fff;color:#2563eb;border-color:#2563eb}
-        .btn-secondary:hover{background:#eff6ff}
-        .btn-danger{background:#fff;color:#dc2626;border-color:#dc2626}
-        .btn-danger:hover{background:#fef2f2}
-        .empty-state{background:#fff;border:1px dashed #d1d5db;border-radius:10px;
-            padding:40px;text-align:center;color:#6b7280}
-        .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;
-            padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-        .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-        .card-title{font-weight:700;font-size:16px}
-        .badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
-            background:#e5e7eb;color:#374151;text-transform:uppercase;letter-spacing:.03em}
-        .badge-en_attente{background:#fef3c7;color:#92400e}
-        .badge-expedie{background:#dbeafe;color:#1e40af}
-        .badge-recu{background:#d1fae5;color:#065f46}
-        .badge-annule{background:#fee2e2;color:#991b1b}
-        .card-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-            gap:10px 24px;font-size:14px}
-        .card-meta .label,.ligne .label{display:block;font-size:12px;color:#6b7280;
-            text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
-        hr{border:none;border-top:1px solid #e5e7eb;margin:16px 0}
-        .ligne{display:flex;justify-content:space-between;align-items:center;
-            padding:8px 0;font-size:14px;border-bottom:1px solid #f3f4f6}
-        .ligne:last-child{border-bottom:none}
-        .produit{font-weight:500}
-        .qte{text-align:right}
-        .qte strong{font-size:15px}
-        .card-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
-    </style>
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-
-
-<div class="page">
-
-    <!-- En-tête -->
-    <div class="header">
+<main class="page-content">
+    <div class="page-header">
         <div>
+            <span class="eyebrow">GESTION DE LA PHARMACIE</span>
             <h1>Mes demandes de transfert</h1>
-            <p class="subtitle">
-                Suivi des demandes envoyées par votre établissement
-            </p>
+            <p>Suivez vos demandes d&rsquo;approvisionnement aupr&egrave;s des d&eacute;p&ocirc;ts.</p>
         </div>
-
-        <a th:href="@{/transferts/nouveau}" class="btn-primary">
-            + Nouvelle demande
-        </a>
+        <a th:href="@{/transferts/nouveau}" class="btn btn-primary">+ Nouvelle demande</a>
     </div>
 
-    <!-- Message si aucune demande -->
-    <div th:if="${#lists.isEmpty(transferts)}" class="empty-state">
-        <p>Aucune demande de transfert pour le moment.</p>
-        <a th:href="@{/transferts/nouveau}" class="btn-primary">
-            Créer une demande
-        </a>
-    </div>
-
-    <!-- Liste des demandes -->
-    <div th:unless="${#lists.isEmpty(transferts)}" class="liste">
-
-        <div th:each="t : ${transferts}" class="card">
-
-            <!-- Entête de la carte -->
-            <div class="card-header">
-                <div class="card-title">
-                    <span th:text="'Demande #' + ${t.id}">Demande #12</span>
-                </div>
-
-                <!-- Badge de statut -->
-                <span class="badge"
-                      th:classappend="${t.statut != null ? 'badge-' + #strings.toLowerCase(t.statut.name()) : ''}"
-                      th:text="${t.statut}">EN_ATTENTE</span>
-            </div>
-
-            <!-- Infos générales -->
-            <div class="card-meta">
-                <div>
-                    <span class="label">Dépôt d'origine</span>
-                    <span th:text="${t.origine != null ? t.origine.nom : '-'}">Dépôt Casablanca</span>
-                </div>
-                <div>
-                    <span class="label">Date de la demande</span>
-                    <span th:text="${t.dateDemande != null ? #temporals.format(t.dateDemande, 'dd/MM/yyyy HH:mm') : '-'}">
-                        12/05/2025 10:30
-                    </span>
-                </div>
-            </div>
-
-            <hr/>
-
-            <!-- Lignes : produits demandés -->
-            <div class="lignes">
-                <div th:each="l : ${t.lignes}" class="ligne">
-                    <span class="produit"
-                          th:text="${l.produit != null ? l.produit.designation : 'Produit'}">
-                        Paracétamol 500 mg
-                    </span>
-                    <span class="qte">
-                        <span class="label">Quantité demandée</span>
-                        <strong th:text="${l.quantiteDemandee}">100</strong>
-                    </span>
-                </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="card-actions">
-                <a th:href="@{/transferts/{id}(id=${t.id})}" class="btn-secondary">
-                    Voir le détail
-                </a>
-
-                <!-- Annuler uniquement si encore en attente -->
-                <form th:if="${t.statut != null and t.statut.name() == 'EN_ATTENTE'}"
-                      th:action="@{/transferts/{id}/annuler(id=${t.id})}"
-                      method="post"
-                      onsubmit="return confirm('Annuler cette demande ?');">
-                    <button type="submit" class="btn-danger">Annuler</button>
-                </form>
-            </div>
-
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Transferts</h2>
+            <span class="badge" th:text="${#lists.size(transferts)} + ' transfert(s)'">0</span>
         </div>
-    </div>
-
-</div>
-
+        <div class="empty-state" th:if="${#lists.isEmpty(transferts)}">Aucune demande de transfert pour le moment.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(transferts)}">
+            <table>
+                <thead>
+                <tr><th>#</th><th>Date de demande</th><th>D&eacute;p&ocirc;t d&rsquo;origine</th><th>Produits</th><th>Statut</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${transferts}">
+                    <td class="reference-cell" th:text="${'#' + t.id}"></td>
+                    <td th:text="${@fmt.dateTime(t.dateDemande)}"></td>
+                    <td th:text="${t.origine != null ? t.origine.nom : '-'}"></td>
+                    <td>
+                        <div th:each="l : ${t.lignes}" class="small">
+                            <span th:text="${l.produit != null ? l.produit.designation : '-'}"></span>
+                            (<strong th:text="${l.quantiteDemandee}"></strong>)
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${t.statut != null and t.statut.name() == 'RECU'} ? ' badge-success'
+                                  : (${t.statut != null and (t.statut.name() == 'REFUSE' or t.statut.name() == 'ANNULE')} ? ' badge-danger'
+                                  : (${t.statut != null and t.statut.name() == 'RECU_PARTIELLEMENT'} ? ' badge-warning' : ' badge-info'))"
+                              th:text="${t.statut}"></span>
+                    </td>
+                    <td class="text-end">
+                        <div class="table-actions end">
+                            <a th:href="@{/transferts/{id}(id=${t.id})}" class="btn btn-sm btn-secondary">D&eacute;tails</a>
+                            <a th:if="${t.statut != null and (t.statut.name() == 'EXPEDIE' or t.statut.name() == 'RECU_PARTIELLEMENT')}"
+                               th:href="@{/transferts/{id}/reception(id=${t.id})}" class="btn btn-sm btn-primary">R&eacute;ceptionner</a>
+                            <form th:if="${t.statut != null and (t.statut.name() == 'DEMANDE' or t.statut.name() == 'APPROUVE')}"
+                                  th:action="@{/transferts/{id}/annuler(id=${t.id})}" method="post" class="inline-form"
+                                  onsubmit="return confirm('Annuler cette demande de transfert ?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Annuler</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
 </body>
 </html>

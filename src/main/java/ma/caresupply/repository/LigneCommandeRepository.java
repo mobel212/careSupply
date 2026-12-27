@@ -16,7 +16,7 @@ public interface LigneCommandeRepository extends JpaRepository<LigneCommande , L
 
     @Transactional
     @Modifying
-    @Query("update LigneCommande lc set lc.quantiteRecue = ?1 where lc.id = ?2")
-    int incrementerQteRecue(int qteRecue ,Long id);
+    @Query("update LigneCommande lc set lc.quantiteRecue = lc.quantiteRecue + ?1 where lc.id = ?2")
+    int incrementerQteRecue(int qteRecue, Long id);
 
 }

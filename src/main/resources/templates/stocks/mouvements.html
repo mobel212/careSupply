@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mouvements de stock | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">TRA&Ccedil;ABILIT&Eacute; DU D&Eacute;P&Ocirc;T</span>
+            <h1>Historique des mouvements</h1>
+            <p>Toutes les entr&eacute;es, sorties, transferts et corrections enregistr&eacute;s.</p>
+        </div>
+        <div class="actions">
+            <a th:href="@{/stocks}" class="btn btn-secondary">Voir les stocks</a>
+            <a th:href="@{/stocks/correction}" class="btn btn-primary">Nouvelle correction</a>
+        </div>
+    </div>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Mouvements de stock</h2>
+            <span class="badge" th:text="${#lists.size(mouvements)} + ' mouvement(s)'">0 mouvement</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(mouvements)}">Aucun mouvement de stock enregistr&eacute;.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(mouvements)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Produit / Lot</th>
+                    <th class="text-end">Quantit&eacute;</th>
+                    <th>Motif</th>
+                    <th>R&eacute;f&eacute;rence</th>
+                    <th>Utilisateur</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${mouvements}">
+                    <td th:text="${@fmt.dateTime(m.dateMouvement)}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${m.type != null and m.type.name() == 'ENTREE'} ? ' badge-success'
+                                  : (${m.type != null and m.type.name() == 'CORRECTION'} ? ' badge-warning'
+                                  : (${m.type != null and m.type.name() == 'PERTE'} ? ' badge-danger' : ' badge-info'))"
+                              th:text="${m.type}"></span>
+                    </td>
+                    <td th:text="${m.stock != null and m.stock.lot != null ? (m.stock.lot.produit != null ? m.stock.lot.produit.designation : '-') + ' / ' + m.stock.lot.numeroLot : '-'}"></td>
+                    <td class="text-end fw-bold" th:text="${m.quantite}"></td>
+                    <td th:text="${m.motif ?: '-'}"></td>
+                    <td class="reference-cell" th:text="${m.referenceOperation ?: '-'}"></td>
+                    <td th:text="${m.utilisateur != null ? m.utilisateur.nom : '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

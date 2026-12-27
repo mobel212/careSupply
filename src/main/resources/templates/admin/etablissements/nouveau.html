@@ -1,76 +1,70 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
-    <title>Nouvel établissement - CareSupply</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouvel &eacute;tablissement | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-
-
-<h1>Ajouter un établissement</h1>
-
-<form th:action="@{/admin/etablissements/ajouter}"
-      th:object="${etablissementForm}"
-      method="post">
-
-    <label>Type :</label>
-    <select th:field="*{type}" id="type" required>
-        <option value="">-- Choisir --</option>
-        <option value="DEPOT">Dépôt</option>
-        <option value="PHARMACIE">Pharmacie</option>
-    </select>
-
-    <br><br>
-
-    <label>Nom :</label>
-    <input type="text" th:field="*{nom}" required>
-
-    <br><br>
-
-    <label>Adresse :</label>
-    <input type="text" th:field="*{adresse}">
-
-    <br><br>
-
-    <div id="depotFields" style="display:none">
-        <label>Type de dépôt :</label>
-        <input type="text" th:field="*{typeDepot}">
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">ADMINISTRATION</span>
+            <h1>Ajouter un &eacute;tablissement</h1>
+            <p>Cr&eacute;ez un d&eacute;p&ocirc;t ou une pharmacie.</p>
+        </div>
+        <a th:href="@{/admin/etablissements}" class="btn btn-secondary">&larr; Retour &agrave; la liste</a>
     </div>
 
-    <div id="pharmacieFields" style="display:none">
-        <label>Numéro d'autorisation :</label>
-        <input type="text" th:field="*{numeroAutorisation}">
-    </div>
-
-    <br>
-
-    <button type="submit">Enregistrer</button>
-
-</form>
-
-<br>
-<a th:href="@{/admin/etablissements}">Retour à la liste</a>
-
+    <section class="panel" style="max-width: 760px;">
+        <div class="panel-header"><h2>Informations de l&rsquo;&eacute;tablissement</h2></div>
+        <form th:action="@{/admin/etablissements/ajouter}" th:object="${etablissementForm}" method="post">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="type" class="required-label">Type</label>
+                    <select th:field="*{type}" id="type" required>
+                        <option value="">-- Choisir --</option>
+                        <option value="DEPOT">D&eacute;p&ocirc;t</option>
+                        <option value="PHARMACIE">Pharmacie</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="nom" class="required-label">Nom</label>
+                    <input id="nom" type="text" th:field="*{nom}" required>
+                </div>
+                <div class="form-field full-width">
+                    <label for="adresse" class="required-label">Adresse</label>
+                    <input id="adresse" type="text" th:field="*{adresse}" required>
+                </div>
+                <div class="form-field" id="depotFields" style="display:none;">
+                    <label for="typeDepot">Type de d&eacute;p&ocirc;t</label>
+                    <input id="typeDepot" type="text" th:field="*{typeDepot}" placeholder="Ex : Central, R&eacute;gional">
+                </div>
+                <div class="form-field" id="pharmacieFields" style="display:none;">
+                    <label for="numeroAutorisation">Num&eacute;ro d&rsquo;autorisation</label>
+                    <input id="numeroAutorisation" type="text" th:field="*{numeroAutorisation}" placeholder="Ex : AUT-2026-001">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a th:href="@{/admin/etablissements}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
 <script>
     const typeSelect = document.getElementById("type");
-
-    function afficherChamps() {
-        document.getElementById("depotFields").style.display =
-            typeSelect.value === "DEPOT" ? "block" : "none";
-
-        document.getElementById("pharmacieFields").style.display =
-            typeSelect.value === "PHARMACIE" ? "block" : "none";
+    const depotFields = document.getElementById("depotFields");
+    const pharmacieFields = document.getElementById("pharmacieFields");
+    function toggleFields() {
+        depotFields.style.display = typeSelect.value === "DEPOT" ? "flex" : "none";
+        pharmacieFields.style.display = typeSelect.value === "PHARMACIE" ? "flex" : "none";
     }
-
-    typeSelect.addEventListener("change", afficherChamps);
-    afficherChamps();
+    typeSelect.addEventListener("change", toggleFields);
+    toggleFields();
 </script>
-
 </body>
 </html>

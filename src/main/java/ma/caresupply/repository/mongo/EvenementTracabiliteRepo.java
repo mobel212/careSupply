@@ -7,6 +7,7 @@ import java.util.List;
 
 @Repository
 public interface EvenementTracabiliteRepo extends MongoRepository<EvenementTracabilite , String> {
+    List<EvenementTracabilite> findAllByOrderByDateEvenementDesc();
     List<EvenementTracabilite> findTop8ByOrderByDateEvenementDesc();
     List<EvenementTracabilite> findByLotIdOrderByDateEvenementDesc(Long lotId);
 

@@ -1,115 +1,54 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
-    <title>Demandes de transfert reçues</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f6fa;
-            padding: 30px;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        th, td {
-            padding: 13px;
-            border-bottom: 1px solid #eee;
-            text-align: left;
-        }
-
-        th { background: #f8fafc; }
-
-        a {
-            color: #2563eb;
-            text-decoration: none;
-        }
-
-        .empty {
-            color: #777;
-            margin-top: 20px;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demandes de transfert | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
-
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">GESTION DU D&Eacute;P&Ocirc;T</span>
+            <h1>Demandes de transfert &agrave; traiter</h1>
+            <p>Validez, pr&eacute;parez et exp&eacute;diez les demandes re&ccedil;ues des pharmacies.</p>
+        </div>
+        <a th:href="@{/depot/tableau-de-bord}" class="btn btn-secondary">&larr; Tableau de bord</a>
+    </div>
 
-
-<div class="container">
-
-    <h1>Demandes de transfert reçues</h1>
-
-    <p>Liste des demandes adressées à votre dépôt.</p>
-
-    <table th:if="${not #lists.isEmpty(demandes)}">
-
-        <thead>
-        <tr>
-            <th>Référence</th>
-            <th>Pharmacie destinataire</th>
-            <th>Demandeur</th>
-            <th>Date de demande</th>
-            <th>Statut</th>
-            <th>Détails</th>
-        </tr>
-        </thead>
-
-        <tbody>
-        <tr th:each="transfert : ${demandes}">
-
-            <td th:text="${transfert.id}">1</td>
-
-            <td th:text="${transfert.destination.nom}">
-                Pharmacie
-            </td>
-
-            <td th:text="${transfert.demandeur.nom}">
-                Demandeur
-            </td>
-
-            <td th:text="${#temporals.format(transfert.dateDemande, 'dd/MM/yyyy HH:mm')}">
-                Date
-            </td>
-
-            <td th:text="${transfert.statut}">
-                DEMANDE
-            </td>
-
-            <td>
-                <a th:href="@{/transferts/{id}(id=${transfert.id})}">
-                    Consulter
-                </a>
-            </td>
-
-        </tr>
-        </tbody>
-
-    </table>
-
-    <p class="empty" th:if="${#lists.isEmpty(demandes)}">
-        Aucune demande de transfert reçue.
-    </p>
-
-</div>
-
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Demandes re&ccedil;ues</h2>
+            <span class="badge" th:text="${#lists.size(demandes)} + ' demande(s)'">0</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(demandes)}">Aucune demande de transfert re&ccedil;ue pour votre d&eacute;p&ocirc;t.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(demandes)}">
+            <table>
+                <thead><tr><th>#</th><th>Date</th><th>Pharmacie destination</th><th>Demandeur</th><th>Statut</th><th class="text-end">Action</th></tr></thead>
+                <tbody>
+                <tr th:each="transfert : ${demandes}">
+                    <td class="reference-cell" th:text="${'#' + transfert.id}"></td>
+                    <td th:text="${@fmt.dateTime(transfert.dateDemande)}"></td>
+                    <td th:text="${transfert.destination != null ? transfert.destination.nom : '-'}"></td>
+                    <td th:text="${transfert.demandeur != null ? transfert.demandeur.nom : '-'}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${transfert.statut != null and transfert.statut.name() == 'RECU'} ? ' badge-success'
+                                  : (${transfert.statut != null and (transfert.statut.name() == 'REFUSE' or transfert.statut.name() == 'ANNULE')} ? ' badge-danger'
+                                  : (${transfert.statut != null and transfert.statut.name() == 'DEMANDE'} ? ' badge-warning' : ' badge-info'))"
+                              th:text="${transfert.statut}"></span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/transferts/{id}/traiter(id=${transfert.id})}" class="btn btn-sm btn-primary">Traiter</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
 </body>
 </html>

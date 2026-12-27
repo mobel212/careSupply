@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration | CareSupply</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Administration | CareSupply</title><link rel="stylesheet" th:href="@{/css/style.css}"><script th:src="@{/js/app.js}" defer></script></head>
 <body><div th:replace="~{fragments/navbar :: navbar}"></div>
 <main class="dashboard-content"><div class="page-header"><div><span class="eyebrow">ADMINISTRATION</span><h1>Tableau de bord</h1><p>Vue d’ensemble des comptes, établissements et fournisseurs.</p></div></div>
 <section class="stat-grid"><article class="stat-card"><span>Utilisateurs</span><strong th:text="${dashboard.totalUtilisateurs}">0</strong></article><article class="stat-card"><span>Comptes actifs</span><strong th:text="${dashboard.utilisateursActifs}">0</strong></article><article class="stat-card"><span>Comptes inactifs</span><strong th:text="${dashboard.utilisateursInactifs}">0</strong></article><article class="stat-card"><span>&Eacute;tablissements</span><strong th:text="${dashboard.totalEtablissements}">0</strong></article><article class="stat-card"><span>Fournisseurs</span><strong th:text="${dashboard.totalFournisseurs}">0</strong></article></section>

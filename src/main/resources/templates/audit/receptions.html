@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit — R&eacute;ceptions | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">AUDIT ET TRA&Ccedil;ABILIT&Eacute;</span>
+            <h1>R&eacute;ceptions (lecture seule)</h1>
+            <p>Consultation de toutes les r&eacute;ceptions enregistr&eacute;es.</p>
+        </div>
+        <a th:href="@{/audit/tableau-de-bord}" class="btn btn-secondary">&larr; Tableau de bord</a>
+    </div>
+    <section class="panel">
+        <div class="panel-header">
+            <h2>R&eacute;ceptions</h2>
+            <span class="badge" th:text="${#lists.size(receptions)} + ' r&eacute;ception(s)'">0</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(receptions)}">Aucune r&eacute;ception enregistr&eacute;e.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(receptions)}">
+            <table>
+                <thead><tr><th>#</th><th>Bon de r&eacute;ception</th><th>Date</th><th>Commande</th><th>Fournisseur</th><th>Statut</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${receptions}">
+                    <td class="reference-cell" th:text="${'#' + r.id}"></td>
+                    <td th:text="${r.numeroBonReception ?: '-'}"></td>
+                    <td th:text="${@fmt.dateTime(r.dateReception)}"></td>
+                    <td th:text="${r.commande != null ? '#' + r.commande.id : '-'}"></td>
+                    <td th:text="${r.commande != null and r.commande.fournisseur != null ? r.commande.fournisseur.nom : '-'}"></td>
+                    <td><span class="badge" th:classappend="${r.statut != null and r.statut.name() == 'COMPLETE'} ? ' badge-success' : (${r.statut != null and r.statut.name() == 'REFUSEE'} ? ' badge-danger' : ' badge-warning')" th:text="${r.statut}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

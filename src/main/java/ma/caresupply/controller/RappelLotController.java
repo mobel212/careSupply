@@ -1,9 +1,12 @@
 package ma.caresupply.controller;
 
 import lombok.RequiredArgsConstructor;
+import ma.caresupply.model.acteurs.Utilisateur;
 import ma.caresupply.model.qualite.RappelLot;
 import ma.caresupply.services.LotService;
 import ma.caresupply.services.RappelLotService;
+import ma.caresupply.services.UtilisateurService;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -16,35 +19,36 @@ public class RappelLotController {
 
     private final RappelLotService rappelLotService;
     private final LotService lotService;
+    private final UtilisateurService utilisateurService;
 
-    // 1. Consulter les rappels
     @GetMapping
     public String afficherRappels(Model model) {
         model.addAttribute("listeRappels", rappelLotService.getAllRappels());
+        model.addAttribute("pageTitle", "Rappels de lots");
         return "qualite/rappels";
     }
 
-    // 2. Afficher le formulaire d'un nouveau.html rappel
-    @GetMapping("/nouveau.html")
+    @GetMapping({"/nouveau", "/nouveau.html"})
     public String afficherFormulaire(Model model) {
         model.addAttribute("rappel", new RappelLot());
         model.addAttribute("listeLots", lotService.getAllLots());
+        model.addAttribute("pageTitle", "Déclarer un rappel");
         return "qualite/rappel-form";
     }
 
-    // 3. Ajouter un rappel
     @PostMapping("/ajouter")
     public String ajouterRappel(
             @ModelAttribute("rappel") RappelLot rappel,
             @RequestParam Long idLot,
+            Authentication authentication,
             RedirectAttributes redirectAttributes) {
-
+        if (authentication != null) {
+            Utilisateur responsable = utilisateurService.trouverParEmail(authentication.getName());
+            rappel.setResponsable(responsable);
+        }
         rappelLotService.ajouterRappel(rappel, idLot);
-
-        redirectAttributes.addFlashAttribute(
-                "message", "Rappel enregistré et lot bloqué avec succès !"
-        );
-
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Rappel enregistré et lot bloqué avec succès !");
         return "redirect:/qualite/rappels";
     }
 }

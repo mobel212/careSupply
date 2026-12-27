@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alertes de r&eacute;approvisionnement | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">APPROVISIONNEMENT</span>
+            <h1>Alertes de r&eacute;approvisionnement</h1>
+            <p>Suivi des stocks ayant atteint ou d&eacute;pass&eacute; leur seuil minimum.</p>
+        </div>
+        <div class="actions">
+            <form th:action="@{/alertes-reapprovisionnement/actualiser}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-primary">Actualiser les alertes</button>
+            </form>
+        </div>
+    </div>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Alertes enregistr&eacute;es</h2>
+            <span class="badge" th:text="${#lists.size(alertes)} + ' alerte(s)'">0 alerte</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(alertes)}">
+            Aucune alerte de r&eacute;approvisionnement pour le moment. Cliquez sur &laquo;&nbsp;Actualiser les alertes&nbsp;&raquo; pour v&eacute;rifier les stocks.
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(alertes)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>D&eacute;p&ocirc;t</th>
+                    <th>Produit / Lot</th>
+                    <th class="text-end">Disponible</th>
+                    <th class="text-end">Seuil min.</th>
+                    <th class="text-end">Qt&eacute; propos&eacute;e</th>
+                    <th>Statut</th>
+                    <th class="text-end">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${alertes}">
+                    <td th:text="${'#' + a.id}"></td>
+                    <td th:text="${@fmt.dateTime(a.dateCreation)}"></td>
+                    <td th:text="${a.stock != null and a.stock.depot != null ? a.stock.depot.nom : '-'}"></td>
+                    <td th:text="${a.stock != null and a.stock.lot != null ? (a.stock.lot.produit != null ? a.stock.lot.produit.designation : '-') + ' / ' + a.stock.lot.numeroLot : '-'}"></td>
+                    <td class="text-end" th:text="${a.stock != null ? a.stock.quantitePhysique - a.stock.quantiteReservee : 0}"></td>
+                    <td class="text-end" th:text="${a.stock != null ? a.stock.seuilMinimum : 0}"></td>
+                    <td class="text-end fw-bold" th:text="${a.quantiteProposee}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${a.statut == 'ACTIVE'} ? ' badge-warning' : ' badge-success'"
+                              th:text="${a.statut}"></span>
+                    </td>
+                    <td class="text-end">
+                        <form th:if="${a.statut == 'ACTIVE'}"
+                              th:action="@{/alertes-reapprovisionnement/{id}/traiter(id=${a.id})}"
+                              method="post" class="inline-form">
+                            <button type="submit" class="btn btn-sm btn-secondary">Marquer trait&eacute;e</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

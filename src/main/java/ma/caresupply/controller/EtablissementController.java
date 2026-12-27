@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
@@ -17,26 +18,30 @@ public class EtablissementController {
 
     private final EtablissementService etablissementService;
 
-    // liste des etablissements
     @GetMapping
-    public String afficherEtablissements(Model model){
-
-        model.addAttribute("etablissements",etablissementService.getAll());
-
-        return "/admin/etablissements/liste";
+    public String afficherEtablissements(Model model) {
+        model.addAttribute("etablissements", etablissementService.getAll());
+        model.addAttribute("pageTitle", "Établissements");
+        return "admin/etablissements/liste";
     }
 
-    // form de creation
     @GetMapping("/nouveau")
-    public String afficherFormulaire(Model model){
+    public String afficherFormulaire(Model model) {
         model.addAttribute("etablissementForm", new EtablissementForm());
-        return "admin/etablissements/nouveau.html";
+        model.addAttribute("pageTitle", "Nouvel établissement");
+        return "admin/etablissements/nouveau";
     }
 
-    // enregistrer un etablissement
     @PostMapping("/ajouter")
-    public String ajouterEtablissement(@ModelAttribute EtablissementForm form){
-        etablissementService.creer(form);
+    public String ajouterEtablissement(@ModelAttribute EtablissementForm form,
+                                       RedirectAttributes redirectAttributes) {
+        try {
+            etablissementService.creer(form);
+            redirectAttributes.addFlashAttribute("successMessage", "Établissement ajouté avec succès.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/admin/etablissements/nouveau";
+        }
         return "redirect:/admin/etablissements";
     }
 }

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit — Commandes | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">AUDIT ET TRA&Ccedil;ABILIT&Eacute;</span>
+            <h1>Commandes (lecture seule)</h1>
+            <p>Historique complet des commandes fournisseurs.</p>
+        </div>
+        <a th:href="@{/audit/tableau-de-bord}" class="btn btn-secondary">&larr; Tableau de bord</a>
+    </div>
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Commandes</h2>
+            <span class="badge" th:text="${#lists.size(commandes)} + ' commande(s)'">0</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(commandes)}">Aucune commande enregistr&eacute;e.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(commandes)}">
+            <table>
+                <thead><tr><th>#</th><th>Date</th><th>Livraison pr&eacute;vue</th><th>Fournisseur</th><th>D&eacute;p&ocirc;t</th><th>Acheteur</th><th>Statut</th><th class="text-end">Montant</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${commandes}">
+                    <td class="reference-cell" th:text="${'#' + c.id}"></td>
+                    <td th:text="${@fmt.date(c.dateCommande)}"></td>
+                    <td th:text="${@fmt.date(c.dateLivraisonPrevue)}"></td>
+                    <td th:text="${c.fournisseur != null ? c.fournisseur.nom : '-'}"></td>
+                    <td th:text="${c.depot != null ? c.depot.nom : '-'}"></td>
+                    <td th:text="${c.acheteur != null ? c.acheteur.nom : '-'}"></td>
+                    <td><span class="badge" th:classappend="${c.statut != null and c.statut.name() == 'LIVREE'} ? ' badge-success' : (${c.statut != null and c.statut.name() == 'ANNULEE'} ? ' badge-danger' : ' badge-warning')" th:text="${c.statut}"></span></td>
+                    <td class="text-end price-cell" th:text="${c.montantTotal == null ? '—' : #numbers.formatDecimal(c.montantTotal, 1, 2) + ' MAD'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

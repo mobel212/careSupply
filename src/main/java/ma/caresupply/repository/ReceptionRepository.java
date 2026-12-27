@@ -12,7 +12,7 @@ import java.util.List;
 public interface ReceptionRepository extends JpaRepository<Reception , Long> {
 
     List<Reception> findAllByCommande_id(Long commande_id);
-    List<Reception> findAllByStatut(String statut);
+    List<Reception> findAllByStatut(StatutReception statut);
     long countByStatut(StatutReception statut);
     long countByCommande_Depot_Id(Long depotId);
     long countByCommande_Depot_IdAndStatut(Long depotId, StatutReception statut);

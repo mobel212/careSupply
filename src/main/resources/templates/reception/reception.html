@@ -1,70 +1,91 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détail réception</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title th:text="'R&eacute;ception #' + ${reception.id} + ' | CareSupply'">D&eacute;tail r&eacute;ception</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-
-<div class="container mt-4">
-
-    <!-- En-tête -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Réception n° <span th:text="${reception.id}">1</span></h2>
-        <div class="d-flex gap-2">
-            <a th:href="@{/receptions}" class="btn btn-outline-secondary">&larr; Retour</a>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">GESTION DU D&Eacute;P&Ocirc;T</span>
+            <h1>R&eacute;ception n&deg; <span th:text="${reception.id}">1</span></h1>
+            <p>Bon : <strong th:text="${reception.numeroBonReception ?: '—'}"></strong></p>
+        </div>
+        <div class="actions">
+            <a th:href="@{/receptions}" class="btn btn-secondary">&larr; Retour</a>
+            <form th:if="${reception.statut != null and reception.statut.name() != 'REFUSEE'}"
+                  th:action="@{/receptions/{id}/valider(id=${reception.id})}" method="post" class="inline-form"
+                  onsubmit="return confirm('Valider la r\u00e9ception physique et mettre \u00e0 jour le stock ?');">
+                <button type="submit" class="btn btn-primary">Valider la r&eacute;ception physique</button>
+            </form>
         </div>
     </div>
 
-    <!-- Message flash -->
-    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
-
-    <!-- ===== Infos générales ===== -->
-    <div class="card mb-4">
-        <div class="card-header fw-semibold">Informations générales</div>
-        <div class="card-body">
-            <div class="row g-3">
-
-                <div class="col-md-4">
-                    <div class="text-muted small">Date de réception</div>
-                    <div th:text="${reception.dateReception}">2024-01-01</div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="text-muted small">Statut</div>
-                    <span class="badge"
-                          th:classappend="${reception.statut != null and reception.statut.name() == 'COMPLETE'} ? 'bg-success'
-                                          : (${reception.statut != null and reception.statut.name() == 'REFUSEE'} ? 'bg-danger' : 'bg-secondary')"
-                          th:text="${reception.statut}">STATUT</span>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="text-muted small">Numéro du bon de réception</div>
-                    <div th:text="${reception.numeroBonReception != null ? reception.numeroBonReception : '-'}">-</div>
-                </div>
-
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Informations g&eacute;n&eacute;rales</h2>
+            <span class="badge"
+                  th:classappend="${reception.statut != null and reception.statut.name() == 'COMPLETE'} ? ' badge-success'
+                      : (${reception.statut != null and reception.statut.name() == 'REFUSEE'} ? ' badge-danger' : ' badge-warning')"
+                  th:text="${reception.statut}">STATUT</span>
+        </div>
+        <dl class="detail-grid">
+            <div><dt>Date de r&eacute;ception</dt><dd th:text="${@fmt.dateTime(reception.dateReception)}">-</dd></div>
+            <div><dt>Num&eacute;ro de bon</dt><dd th:text="${reception.numeroBonReception ?: '-'}">-</dd></div>
+            <div>
+                <dt>Commande associ&eacute;e</dt>
+                <dd>
+                    <a th:if="${reception.commande != null}" th:href="@{/commandes/{id}(id=${reception.commande.id})}"
+                       th:text="${'Commande #' + reception.commande.id}"></a>
+                    <span th:if="${reception.commande == null}">-</span>
+                </dd>
             </div>
+        </dl>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Lignes re&ccedil;ues</h2>
+            <span class="badge" th:text="${#lists.size(reception.lignes)} + ' ligne(s)'">0</span>
         </div>
-    </div>
-
-    <!-- ===== Commande associée (fragment) ===== -->
-    <div class="card mb-4">
-        <div class="card-header fw-semibold">Commande associée</div>
-        <div class="card-body">
-            <div th:replace="~{fragments/commandeInfos :: commandeInfos(${reception.commande})}"></div>
+        <div class="empty-state" th:if="${#lists.isEmpty(reception.lignes)}">Aucune ligne enregistr&eacute;e.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(reception.lignes)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="text-end">Qt&eacute; re&ccedil;ue</th>
+                    <th class="text-end">Qt&eacute; accept&eacute;e</th>
+                    <th class="text-end">Qt&eacute; rejet&eacute;e</th>
+                    <th>Motif d&rsquo;&eacute;cart</th>
+                    <th>Lots</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="l : ${reception.lignes}">
+                    <td class="reference-cell" th:text="${l.ligneCommande != null and l.ligneCommande.produit != null ? l.ligneCommande.produit.designation : '-'}"></td>
+                    <td class="text-end" th:text="${l.quantiteRecue}"></td>
+                    <td class="text-end" th:text="${l.quantiteAcceptee}"></td>
+                    <td class="text-end" th:text="${l.quantiteRejetee}"></td>
+                    <td th:text="${l.motifEcart ?: '-'}"></td>
+                    <td>
+                        <span th:if="${#lists.isEmpty(l.lots)}" class="meta">-</span>
+                        <span th:each="lot : ${l.lots}" class="badge badge-info" style="margin-right:4px;" th:text="${lot.numeroLot}"></span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
         </div>
+    </section>
+
+    <div th:if="${reception.commande != null}">
+        <div th:replace="~{fragments/commandeInfos :: commandeInfos(${reception.commande})}"></div>
     </div>
-
-    <!-- ===== Zone suppression ===== -->
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</main>
 </body>
 </html>

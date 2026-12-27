@@ -1,61 +1,61 @@
-
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
-    <title>Ajouter un utilisateur</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter un utilisateur | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">ADMINISTRATION</span>
+            <h1>Ajouter un utilisateur</h1>
+            <p>Cr&eacute;ez un nouveau compte avec son r&ocirc;le et son &eacute;tablissement.</p>
+        </div>
+        <a th:href="@{/admin/utilisateurs}" class="btn btn-secondary">&larr; Retour &agrave; la liste</a>
+    </div>
 
-
-<h1>Ajouter un utilisateur</h1>
-
-<form th:action="@{/admin/utilisateurs/ajouter}"
-      th:object="${utilisateurForm}"
-      method="post">
-
-    <label>Nom :</label>
-    <input type="text" th:field="*{nom}" required>
-    <br><br>
-
-    <label>Email :</label>
-    <input type="email" th:field="*{email}" required>
-    <br><br>
-
-    <label>Mot de passe :</label>
-    <input type="password" th:field="*{motDePasse}" required>
-    <br><br>
-
-    <label>Rôle :</label>
-    <select th:field="*{role}" required>
-        <option value="">Choisir un rôle</option>
-        <option th:each="r : ${roles}"
-                th:value="${r}"
-                th:text="${r}">
-        </option>
-    </select>
-    <br><br>
-
-    <label>Établissement :</label>
-    <select th:field="*{etablissementId}">
-        <option value="">Aucun établissement</option>
-        <option th:each="e : ${etablissements}"
-                th:value="${e.id}"
-                th:text="${e.nom + ' (' + e.class.simpleName + ')'}">
-        </option>
-    </select>
-    <br><br>
-
-    <button type="submit">Enregistrer</button>
-</form>
-
-<br>
-<a th:href="@{/admin/utilisateurs}">Retour à la liste</a>
-
+    <section class="panel" style="max-width: 760px;">
+        <div class="panel-header"><h2>Informations du compte</h2></div>
+        <form th:action="@{/admin/utilisateurs/ajouter}" th:object="${utilisateurForm}" method="post">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="nom" class="required-label">Nom complet</label>
+                    <input id="nom" type="text" th:field="*{nom}" required>
+                </div>
+                <div class="form-field">
+                    <label for="email" class="required-label">Email</label>
+                    <input id="email" type="email" th:field="*{email}" required>
+                </div>
+                <div class="form-field">
+                    <label for="motDePasse" class="required-label">Mot de passe</label>
+                    <input id="motDePasse" type="password" th:field="*{motDePasse}" required>
+                </div>
+                <div class="form-field">
+                    <label for="role" class="required-label">R&ocirc;le</label>
+                    <select id="role" th:field="*{role}" required>
+                        <option value="">-- Choisir un r&ocirc;le --</option>
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                    </select>
+                </div>
+                <div class="form-field full-width">
+                    <label for="etablissementId">&Eacute;tablissement</label>
+                    <select id="etablissementId" th:field="*{etablissementId}">
+                        <option value="">-- Aucun --</option>
+                        <option th:each="e : ${etablissements}" th:value="${e.id}" th:text="${e.nom}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer l&rsquo;utilisateur</button>
+                <a th:href="@{/admin/utilisateurs}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
 </body>
 </html>

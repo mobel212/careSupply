@@ -25,7 +25,7 @@
             <div><dt>Identifiant du lot</dt><dd th:text="${rapport.lotId}"></dd></div>
             <div><dt>Produit</dt><dd th:text="${rapport.designationProduit}"></dd></div>
             <div><dt>Code produit</dt><dd th:text="${rapport.codeProduit}"></dd></div>
-            <div><dt>Date du contr&ocirc;le</dt><dd th:text="${rapport.dateControle}"></dd></div>
+            <div><dt>Date du contr&ocirc;le</dt><dd th:text="${@fmt.instant(rapport.dateControle)}"></dd></div>
             <div><dt>Responsable</dt><dd th:text="${rapport.nomUtilisateur != null ? rapport.nomUtilisateur : 'Non renseigné'}"></dd></div>
             <div><dt>Type de contr&ocirc;le</dt><dd th:text="${rapport.typeControle}"></dd></div>
         </dl>

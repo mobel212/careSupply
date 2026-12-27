@@ -1,223 +1,149 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nouvelle réception</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .required-label::after { content: " *"; color: #dc3545; }
-    </style>
+    <title>Nouvelle r&eacute;ception | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-
-<div class="container mt-4">
-
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Nouvelle réception</h2>
-        <a th:href="@{/receptions}" class="btn btn-outline-secondary">&larr; Retour</a>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">GESTION DU D&Eacute;P&Ocirc;T</span>
+            <h1>Nouvelle r&eacute;ception</h1>
+            <p>Enregistrez les quantit&eacute;s re&ccedil;ues, accept&eacute;es, rejet&eacute;es et les lots associ&eacute;s.</p>
+        </div>
+        <a th:href="@{/receptions}" class="btn btn-secondary">&larr; Retour</a>
     </div>
 
-    <form th:action="@{/receptions/enregistrer}" method="post" novalidate>
-
-        <!-- ===== Commande ===== -->
-        <div class="card mb-4">
-            <div class="card-header fw-semibold">Commande</div>
-            <div class="card-body">
-
-                <!-- Cas 1 : commande déjà connue (passée en paramètre) -->
-                <div th:if="${commande != null}">
-                    <input type="hidden" id="commandeIdInput" name="commande.id" th:value="${commande.id}">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <p class="mb-0">
-                            Commande n° <strong th:text="${commande.id}">1</strong>
-                        </p>
-                        <button type="button" class="btn btn-sm btn-outline-secondary"
-                                data-bs-toggle="collapse" data-bs-target="#commandeDetails"
-                                aria-expanded="false" aria-controls="commandeDetails">
-                            Détails
-                        </button>
-                    </div>
-                    <div class="collapse mt-3" id="commandeDetails">
-                        <div th:replace="~{fragments/commandeInfos :: commandeInfos(${commande})}"></div>
-                    </div>
-                </div>
-
-                <!-- Cas 2 : commande à sélectionner -->
-                <div th:if="${commande == null}">
-                    <label for="commandeSelect" class="form-label required-label">
-                        Sélectionner une commande
-                    </label>
-                    <select class="form-select" id="commandeSelect" name="commande.id" required>
-                        <option value="">-- Sélectionner une commande --</option>
-                    </select>
-                </div>
-
+    <form th:action="@{/receptions/ajouter}" method="post" novalidate>
+        <section class="panel">
+            <div class="panel-header"><h2>Commande</h2></div>
+            <div th:if="${commande != null}">
+                <input type="hidden" id="commandeIdInput" name="commande.id" th:value="${commande.id}">
+                <p class="mb-0">Commande s&eacute;lectionn&eacute;e : <strong th:text="${'Commande #' + commande.id}">#1</strong></p>
             </div>
-        </div>
-
-        <!-- ===== Infos générales ===== -->
-        <div class="card mb-4">
-            <div class="card-header fw-semibold">Informations générales</div>
-            <div class="card-body">
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-                        <label for="numeroBonReception" class="form-label">
-                            Numéro du bon de réception
-                        </label>
-                        <input type="text" class="form-control" id="numeroBonReception"
-                               name="numeroBonReception" placeholder="Ex : BR-2024-001">
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Date de réception</label>
-                        <div class="form-control-plaintext text-muted">
-                            Définie automatiquement à l'enregistrement
-                        </div>
-                    </div>
-
-                    <div class="col-12">
-                        <div class="alert alert-info mb-0 small">
-                            Le <strong>statut</strong> est calculé automatiquement à partir des quantités
-                            reçues, acceptées et rejetées de chaque ligne.
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <!-- ===== Lignes de réception ===== -->
-        <div class="card mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span class="fw-semibold">Lignes de réception</span>
-                <button type="button" class="btn btn-sm btn-primary" id="btnAjouterLigne">
-                    + Ajouter une ligne
-                </button>
-            </div>
-            <div class="card-body">
-                <div id="lignesContainer"></div>
-                <p class="text-muted mb-0" id="messageAucuneLigne">
-                    Aucune ligne pour le moment. Cliquez sur « Ajouter une ligne ».
-                </p>
-            </div>
-        </div>
-
-        <div class="d-flex gap-2 mb-4">
-            <button type="submit" class="btn btn-success">Enregistrer la réception</button>
-            <a th:href="@{/receptions}" class="btn btn-outline-secondary">Annuler</a>
-        </div>
-
-    </form>
-</div>
-
-<!-- ===== Template : ligne de réception ===== -->
-<template id="ligneTemplate">
-    <div class="ligne-reception border rounded p-3 mb-3 bg-light" data-ligne-index="__LIGNE_INDEX__">
-
-        <div class="row g-2 align-items-end mb-2">
-            <div class="col-md-8">
-                <label class="form-label required-label">Ligne de commande</label>
-                <select class="form-select select-ligne-commande"
-                        name="lignes[__LIGNE_INDEX__].ligneCommande.id" required>
-                    <option value="">-- Sélectionner une ligne de commande --</option>
+            <div th:if="${commande == null}" class="form-field" style="max-width: 520px;">
+                <label for="commandeSelect" class="required-label">S&eacute;lectionner une commande</label>
+                <select id="commandeSelect" name="commande.id" required>
+                    <option value="">-- S&eacute;lectionner une commande --</option>
                 </select>
-                <div class="form-text hint-qte-commandee"></div>
             </div>
-            <div class="col-md-4 text-end">
-                <button type="button" class="btn btn-outline-danger btn-supprimer-ligne">
-                    &times; Supprimer la ligne
-                </button>
+        </section>
+
+        <div th:if="${commande != null}">
+            <div th:replace="~{fragments/commandeInfos :: commandeInfos(${commande})}"></div>
+        </div>
+
+        <section class="panel">
+            <div class="panel-header"><h2>Informations g&eacute;n&eacute;rales</h2></div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="numeroBonReception">Num&eacute;ro du bon de r&eacute;ception</label>
+                    <input type="text" id="numeroBonReception" name="numeroBonReception" placeholder="Ex : BR-2026-001 (auto si vide)">
+                </div>
+                <div class="form-field">
+                    <label>Date de r&eacute;ception</label>
+                    <div class="form-help" style="padding:10px 0;">D&eacute;finie automatiquement &agrave; l&rsquo;enregistrement.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Lignes de r&eacute;ception</h2>
+                <button type="button" class="btn btn-sm btn-primary" id="btnAjouterLigne">+ Ajouter une ligne</button>
+            </div>
+            <div id="lignesContainer"></div>
+            <p class="empty-state" id="messageAucuneLigne">Aucune ligne pour le moment. Cliquez sur &laquo;&nbsp;Ajouter une ligne&nbsp;&raquo;.</p>
+        </section>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Enregistrer la r&eacute;ception</button>
+            <a th:href="@{/receptions}" class="btn btn-secondary">Annuler</a>
+        </div>
+    </form>
+</main>
+
+<template id="ligneTemplate">
+    <div class="line-card ligne-reception" data-ligne-index="__LIGNE_INDEX__">
+        <div class="line-card-header">
+            <div class="form-field" style="flex:1;">
+                <label class="required-label">Ligne de commande</label>
+                <select class="select-ligne-commande" name="lignes[__LIGNE_INDEX__].ligneCommande.id" required>
+                    <option value="">-- S&eacute;lectionner une ligne de commande --</option>
+                </select>
+                <span class="form-help hint-qte-commandee"></span>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger btn-supprimer-ligne">&times; Supprimer</button>
+        </div>
+
+        <div class="form-grid-4">
+            <div class="form-field">
+                <label class="required-label">Quantit&eacute; re&ccedil;ue</label>
+                <input type="number" min="0" value="0" name="lignes[__LIGNE_INDEX__].quantiteRecue" required>
+            </div>
+            <div class="form-field">
+                <label class="required-label">Quantit&eacute; accept&eacute;e</label>
+                <input type="number" min="0" value="0" name="lignes[__LIGNE_INDEX__].quantiteAcceptee" required>
+            </div>
+            <div class="form-field">
+                <label class="required-label">Quantit&eacute; rejet&eacute;e</label>
+                <input type="number" min="0" value="0" name="lignes[__LIGNE_INDEX__].quantiteRejetee" required>
+            </div>
+            <div class="form-field">
+                <label>Motif d&rsquo;&eacute;cart</label>
+                <input type="text" name="lignes[__LIGNE_INDEX__].motifEcart" placeholder="Optionnel">
             </div>
         </div>
 
-        <div class="row g-2 mb-2">
-            <div class="col-md-3">
-                <label class="form-label required-label">Quantité reçue</label>
-                <input type="number" min="0" class="form-control"
-                       name="lignes[__LIGNE_INDEX__].quantiteRecue" required>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label required-label">Quantité acceptée</label>
-                <input type="number" min="0" class="form-control"
-                       name="lignes[__LIGNE_INDEX__].quantiteAcceptee" required>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label required-label">Quantité rejetée</label>
-                <input type="number" min="0" class="form-control"
-                       name="lignes[__LIGNE_INDEX__].quantiteRejetee" required>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">Motif d'écart</label>
-                <input type="text" class="form-control"
-                       name="lignes[__LIGNE_INDEX__].motifEcart"
-                       placeholder="Optionnel">
-            </div>
-        </div>
-
-        <div class="lots-section border-top pt-2 mt-2">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="fw-semibold small text-muted">Lots associés (optionnel)</span>
-                <button type="button" class="btn btn-sm btn-outline-primary btn-ajouter-lot">
-                    + Ajouter un lot
-                </button>
+        <div class="mt-3">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span class="meta small"><strong>Lots associ&eacute;s (optionnel)</strong></span>
+                <button type="button" class="btn btn-sm btn-secondary btn-ajouter-lot">+ Ajouter un lot</button>
             </div>
             <div class="lots-container"></div>
-            <p class="text-muted small mb-0 msg-aucun-lot">
-                Aucun lot ajouté pour cette ligne.
-            </p>
+            <p class="meta small msg-aucun-lot mb-0">Aucun lot ajout&eacute; pour cette ligne.</p>
         </div>
-
     </div>
 </template>
 
-<!-- ===== Template : lot ===== -->
 <template id="lotTemplate">
-    <div class="lot-item row g-2 align-items-end mb-2">
-        <div class="col-md-4">
-            <label class="form-label small">Numéro de lot</label>
-            <input type="text" class="form-control form-control-sm"
-                   name="lignes[__LIGNE_INDEX__].lots[__LOT_INDEX__].numeroLot"
-                   placeholder="Ex : LOT-001">
-        </div>
-        <div class="col-md-4">
-            <label class="form-label small">Date d'expiration</label>
-            <input type="date" class="form-control form-control-sm"
-                   name="lignes[__LIGNE_INDEX__].lots[__LOT_INDEX__].dateExpiration">
-        </div>
-        <div class="col-md-3">
-            <label class="form-label small">Quantité</label>
-            <input type="number" min="0" class="form-control form-control-sm"
-                   name="lignes[__LIGNE_INDEX__].lots[__LOT_INDEX__].quantite">
-        </div>
-        <div class="col-md-1 text-end">
-            <button type="button" class="btn btn-sm btn-outline-danger btn-supprimer-lot"
-                    title="Supprimer ce lot">&times;</button>
+    <div class="lot-subcard lot-item">
+        <div class="form-grid-3" style="align-items:end;">
+            <div class="form-field">
+                <label>Num&eacute;ro de lot</label>
+                <input type="text" name="lignes[__LIGNE_INDEX__].lots[__LOT_INDEX__].numeroLot" placeholder="Ex : LOT-001">
+            </div>
+            <div class="form-field">
+                <label>Date de fabrication</label>
+                <input type="date" name="lignes[__LIGNE_INDEX__].lots[__LOT_INDEX__].dateFabrication">
+            </div>
+            <div class="form-field" style="flex-direction:row;align-items:end;gap:8px;">
+                <div style="flex:1;">
+                    <label>Date de p&eacute;remption</label>
+                    <input type="date" name="lignes[__LIGNE_INDEX__].lots[__LOT_INDEX__].datePeremption">
+                </div>
+                <button type="button" class="btn btn-sm btn-danger btn-supprimer-lot" title="Supprimer ce lot">&times;</button>
+            </div>
         </div>
     </div>
 </template>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script th:inline="javascript">
-    // Sérialisé par Thymeleaf depuis le modèle "commandesData"
     const COMMANDES_DATA = /*[[${commandesData}]]*/ [];
 
     (function () {
-        const container        = document.getElementById('lignesContainer');
-        const messageVide      = document.getElementById('messageAucuneLigne');
-        const ligneTemplate    = document.getElementById('ligneTemplate');
-        const lotTemplate      = document.getElementById('lotTemplate');
-        const commandeSelect   = document.getElementById('commandeSelect');
-        const commandeIdInput  = document.getElementById('commandeIdInput');
-        let ligneIndex = 0;
+        const container = document.getElementById('lignesContainer');
+        const messageVide = document.getElementById('messageAucuneLigne');
+        const ligneTemplate = document.getElementById('ligneTemplate');
+        const lotTemplate = document.getElementById('lotTemplate');
+        const commandeSelect = document.getElementById('commandeSelect');
+        const commandeIdInput = document.getElementById('commandeIdInput');
 
-        // ---------- Helpers commande ----------
         function getSelectedCommandeId() {
             if (commandeIdInput) return commandeIdInput.value;
             if (commandeSelect) return commandeSelect.value;
@@ -229,10 +155,8 @@
             return COMMANDES_DATA.find(c => String(c.id) === String(commandeId)) || null;
         }
 
-        // ---------- Peuplement des selects ----------
         function remplirSelectCommande() {
-            if (!commandeSelect) return;
-            if (commandeSelect.options.length > 1) return; // déjà rempli
+            if (!commandeSelect || commandeSelect.options.length > 1) return;
             COMMANDES_DATA.forEach(c => {
                 const opt = document.createElement('option');
                 opt.value = c.id;
@@ -247,69 +171,66 @@
         function remplirSelectLigneCommande(selectEl, commandeId) {
             const valeurActuelle = selectEl.value;
             selectEl.innerHTML = '<option value="">-- Sélectionner une ligne de commande --</option>';
-
             const commande = findCommande(commandeId);
             if (!commande || !commande.lignes || commande.lignes.length === 0) {
                 selectEl.disabled = true;
                 return;
             }
             selectEl.disabled = false;
-
             commande.lignes.forEach(l => {
-                const dejaRecu  = l.quantiteRecue || 0;
-                const restant   = l.quantiteCommandee - dejaRecu;
-
+                const dejaRecu = l.quantiteRecue || 0;
+                const restant = l.quantiteCommandee - dejaRecu;
                 const opt = document.createElement('option');
                 opt.value = l.id;
-                opt.textContent = l.produitNom
-                    + ' — Commandé : ' + l.quantiteCommandee
-                    + ' — Déjà reçu : ' + dejaRecu
-                    + ' — Reste : ' + restant;
-
-                opt.dataset.quantiteCommandee  = l.quantiteCommandee;
-                opt.dataset.quantiteRecue      = dejaRecu;
-                opt.dataset.quantiteRestante   = restant;
-
-                // Une ligne entièrement reçue n'est plus sélectionnable
+                opt.textContent = l.produitNom + ' — Commandé : ' + l.quantiteCommandee + ' — Reçu : ' + dejaRecu + ' — Reste : ' + restant;
+                opt.dataset.quantiteRestante = restant;
                 if (restant <= 0) {
                     opt.disabled = true;
                     opt.textContent += ' (complet)';
                 }
-
                 selectEl.appendChild(opt);
             });
-
             if ([...selectEl.options].some(o => o.value === valeurActuelle && !o.disabled)) {
                 selectEl.value = valeurActuelle;
             }
         }
-        function rafraichirTousLesSelectsLigneCommande() {
+
+        function rafraichirTousLesSelects() {
             const commandeId = getSelectedCommandeId();
-            container.querySelectorAll('.select-ligne-commande').forEach(sel => {
-                remplirSelectLigneCommande(sel, commandeId);
+            container.querySelectorAll('.select-ligne-commande').forEach(sel => remplirSelectLigneCommande(sel, commandeId));
+        }
+
+        function reindexerTout() {
+            container.querySelectorAll('.ligne-reception').forEach((ligneEl, lIdx) => {
+                ligneEl.dataset.ligneIndex = lIdx;
+                ligneEl.querySelectorAll('[name]').forEach(input => {
+                    input.name = input.name.replace(/lignes\[\d+\]/, 'lignes[' + lIdx + ']');
+                });
+                const lots = ligneEl.querySelectorAll('.lot-item');
+                lots.forEach((lotEl, lotIdx) => {
+                    lotEl.querySelectorAll('[name]').forEach(input => {
+                        input.name = input.name.replace(/\.lots\[\d+\]/, '.lots[' + lotIdx + ']');
+                    });
+                });
+                ligneEl.querySelector('.msg-aucun-lot').style.display = lots.length === 0 ? '' : 'none';
             });
         }
 
-        // ---------- Lignes de réception ----------
         function rafraichirMessageVide() {
             messageVide.style.display = container.children.length === 0 ? '' : 'none';
         }
 
         function ajouterLigne() {
-            const idx = ligneIndex++;
+            const idx = container.children.length;
             const html = ligneTemplate.innerHTML.replaceAll('__LIGNE_INDEX__', idx);
             const wrapper = document.createElement('div');
             wrapper.innerHTML = html.trim();
             const ligneEl = wrapper.firstElementChild;
             container.appendChild(ligneEl);
-
-            const select = ligneEl.querySelector('.select-ligne-commande');
-            remplirSelectLigneCommande(select, getSelectedCommandeId());
-
+            remplirSelectLigneCommande(ligneEl.querySelector('.select-ligne-commande'), getSelectedCommandeId());
             rafraichirMessageVide();
         }
 
-        // ---------- Lots ----------
         function ajouterLot(ligneEl) {
             const ligneIdx = ligneEl.dataset.ligneIndex;
             const lotsContainer = ligneEl.querySelector('.lots-container');
@@ -323,74 +244,45 @@
             ligneEl.querySelector('.msg-aucun-lot').style.display = 'none';
         }
 
-        function reindexLots(ligneEl) {
-            const ligneIdx = ligneEl.dataset.ligneIndex;
-            const lots = ligneEl.querySelectorAll('.lots-container .lot-item');
-            lots.forEach((lot, newIdx) => {
-                lot.querySelectorAll('[name]').forEach(input => {
-                    input.name = input.name.replace(
-                        new RegExp('lignes\\[' + ligneIdx + '\\]\\.lots\\[\\d+\\]'),
-                        'lignes[' + ligneIdx + '].lots[' + newIdx + ']'
-                    );
-                });
-            });
-            ligneEl.querySelector('.msg-aucun-lot').style.display =
-                lots.length === 0 ? '' : 'none';
-        }
-
-        // ---------- Événements ----------
         document.getElementById('btnAjouterLigne').addEventListener('click', ajouterLigne);
 
         container.addEventListener('click', function (e) {
-            const btnSupprimerLigne = e.target.closest('.btn-supprimer-ligne');
-            if (btnSupprimerLigne) {
-                btnSupprimerLigne.closest('.ligne-reception').remove();
+            const btnSuppr = e.target.closest('.btn-supprimer-ligne');
+            if (btnSuppr) {
+                btnSuppr.closest('.ligne-reception').remove();
+                reindexerTout();
                 rafraichirMessageVide();
                 return;
             }
-            const btnAjouterLot = e.target.closest('.btn-ajouter-lot');
-            if (btnAjouterLot) {
-                ajouterLot(btnAjouterLot.closest('.ligne-reception'));
+            const btnAddLot = e.target.closest('.btn-ajouter-lot');
+            if (btnAddLot) {
+                ajouterLot(btnAddLot.closest('.ligne-reception'));
                 return;
             }
-            const btnSupprimerLot = e.target.closest('.btn-supprimer-lot');
-            if (btnSupprimerLot) {
-                const ligneEl = btnSupprimerLot.closest('.ligne-reception');
-                btnSupprimerLot.closest('.lot-item').remove();
-                reindexLots(ligneEl);
+            const btnDelLot = e.target.closest('.btn-supprimer-lot');
+            if (btnDelLot) {
+                btnDelLot.closest('.lot-item').remove();
+                reindexerTout();
             }
         });
 
         container.addEventListener('change', function (e) {
             if (!e.target.classList.contains('select-ligne-commande')) return;
-
-            const opt    = e.target.options[e.target.selectedIndex];
+            const opt = e.target.options[e.target.selectedIndex];
             const restant = parseInt(opt.dataset.quantiteRestante || '0', 10);
             const ligneEl = e.target.closest('.ligne-reception');
-            const hint    = ligneEl.querySelector('.hint-qte-commandee');
-
-            hint.textContent = opt.value
-                ? 'Quantité restante à recevoir : ' + restant
-                : '';
-
-            // Borne le champ "quantité reçue" sur le reste
+            ligneEl.querySelector('.hint-qte-commandee').textContent = opt.value ? 'Quantité restante à recevoir : ' + restant : '';
             const inputRecue = ligneEl.querySelector('input[name*=".quantiteRecue"]');
             if (inputRecue) {
-                if (restant > 0) {
-                    inputRecue.max = restant;
-                } else {
-                    inputRecue.removeAttribute('max');
-                }
+                if (restant > 0) inputRecue.max = restant;
+                else inputRecue.removeAttribute('max');
             }
         });
 
         if (commandeSelect) {
-            commandeSelect.addEventListener('change', function () {
-                rafraichirTousLesSelectsLigneCommande();
-            });
+            commandeSelect.addEventListener('change', rafraichirTousLesSelects);
         }
 
-        // ---------- Initialisation ----------
         remplirSelectCommande();
         ajouterLigne();
     })();

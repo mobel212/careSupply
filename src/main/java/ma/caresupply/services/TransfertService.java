@@ -112,6 +112,11 @@ public class TransfertService {
         return transfertRepository.findAllByOrigine_Id(depotId);
     }
 
+    // Tous les transferts (auditeur)
+    public List<Transfert> trouverTous() {
+        return transfertRepository.findAll();
+    }
+
     // Consulter un transfert
     public Transfert afficherTransfert(Long id) {
         return transfertRepository.findById(id)
@@ -344,6 +349,11 @@ public class TransfertService {
 
     @Transactional
     public void expedierTransfert(Long transfertId) {
+        expedierTransfert(transfertId, null);
+    }
+
+    @Transactional
+    public void expedierTransfert(Long transfertId, Utilisateur responsable) {
 
         Transfert transfert = afficherTransfert(transfertId);
 
@@ -396,6 +406,7 @@ public class TransfertService {
             mouvement.setMotif("Expédition d'un transfert interne");
             mouvement.setReferenceOperation("TRANSFERT-" + transfertId);
             mouvement.setStock(stock);
+            mouvement.setUtilisateur(responsable);
 
             mouvementStockRepository.save(mouvement);
             Lot lot = detail.getLot();
@@ -412,8 +423,9 @@ public class TransfertService {
                     .sourceId(transfert.getOrigine().getId())
                     .destinationId(transfert.getDestination() != null
                             ? transfert.getDestination().getId() : null)
-                    .utilisateurId(transfert.getOrigine().getId())
-                    .referenceOperation("REF-OP-" + detail.getId())
+                    .utilisateurId(responsable != null ? responsable.getId()
+                            : (transfert.getDemandeur() != null ? transfert.getDemandeur().getId() : null))
+                    .referenceOperation("TRANSFERT-" + transfertId)
                     .details(detailsEvt)
                     .build();
 
@@ -495,7 +507,11 @@ public class TransfertService {
                 Lot lot = detail.getLot();
                 Map<String, Object> detailsEvt = new HashMap<>();
                 detailsEvt.put("transfertId", transfertId);
-                detailsEvt.put("etablissementDemandeur", transfert.getDemandeur().getEtablissement().getNom());
+                if (transfert.getDemandeur() != null && transfert.getDemandeur().getEtablissement() != null) {
+                    detailsEvt.put("etablissementDemandeur", transfert.getDemandeur().getEtablissement().getNom());
+                } else if (transfert.getDestination() != null) {
+                    detailsEvt.put("etablissementDemandeur", transfert.getDestination().getNom());
+                }
                 detailsEvt.put("quantiteExpediee", detail.getQuantiteExpediee());
                 detailsEvt.put("quantiteRecue", dto.getQuantiteRecue());
                 if (dto.getObservation() != null && !dto.getObservation().isBlank()) {
@@ -507,12 +523,12 @@ public class TransfertService {
                         .lotId(lot.getId())
                         .numeroLot(lot.getNumeroLot())
                         .produitId(lot.getProduit() != null ? lot.getProduit().getId() : null)
-                        .quantite(dto.getQuantiteRecue())  // ⚠️ quantité réellement reçue
+                        .quantite(dto.getQuantiteRecue())
                         .sourceId(transfert.getOrigine().getId())
                         .destinationId(transfert.getDestination() != null
                                 ? transfert.getDestination().getId() : null)
-                        .utilisateurId(transfert.getDemandeur().getId())
-                        .referenceOperation("REF-CONF-" + dto.getDetailLotTransfertId())
+                        .utilisateurId(transfert.getDemandeur() != null ? transfert.getDemandeur().getId() : null)
+                        .referenceOperation("TRANSFERT-" + transfertId)
                         .details(detailsEvt)
                         .build();
 
@@ -532,6 +548,66 @@ public class TransfertService {
             transfert.setStatut(StatutTransfert.RECU_PARTIELLEMENT);
         }
 
+        transfertRepository.save(transfert);
+    }
+
+    @Transactional
+    public void signalerEcart(Long transfertId, String motif, Long detailLotTransfertId, Utilisateur utilisateur) {
+        Transfert transfert = afficherTransfert(transfertId);
+        if (transfert.getStatut() != StatutTransfert.EXPEDIE
+                && transfert.getStatut() != StatutTransfert.RECU_PARTIELLEMENT
+                && transfert.getStatut() != StatutTransfert.RECU) {
+            throw new IllegalStateException("Un écart ne peut être signalé que sur un transfert expédié ou reçu.");
+        }
+        if (motif == null || motif.isBlank()) {
+            throw new IllegalArgumentException("Veuillez décrire l'écart constaté.");
+        }
+
+        List<DetailLotTransfert> details = detailLotTransfertRepository.findByLigneTransfert_Transfert_Id(transfertId);
+        DetailLotTransfert cible = null;
+        if (detailLotTransfertId != null) {
+            cible = details.stream()
+                    .filter(d -> d.getId().equals(detailLotTransfertId))
+                    .findFirst()
+                    .orElse(null);
+        }
+        if (cible == null && !details.isEmpty()) {
+            cible = details.get(0);
+        }
+        if (cible != null) {
+            String existante = cible.getObservation();
+            String maj = (existante == null || existante.isBlank())
+                    ? "ÉCART: " + motif.trim()
+                    : existante + " | ÉCART: " + motif.trim();
+            cible.setObservation(maj);
+            detailLotTransfertRepository.save(cible);
+
+            Lot lot = cible.getLot();
+            Map<String, Object> detailsEvt = new HashMap<>();
+            detailsEvt.put("transfertId", transfertId);
+            detailsEvt.put("motifEcart", motif.trim());
+            detailsEvt.put("quantiteExpediee", cible.getQuantiteExpediee());
+            detailsEvt.put("quantiteRecue", cible.getQuantiteRecue());
+
+            EvenementTracabilite evt = EvenementTracabilite.builder()
+                    .typeEvenement("ECART_SIGNALE")
+                    .lotId(lot.getId())
+                    .numeroLot(lot.getNumeroLot())
+                    .produitId(lot.getProduit() != null ? lot.getProduit().getId() : null)
+                    .quantite(cible.getQuantiteExpediee() - cible.getQuantiteRecue())
+                    .sourceId(transfert.getOrigine() != null ? transfert.getOrigine().getId() : null)
+                    .destinationId(transfert.getDestination() != null ? transfert.getDestination().getId() : null)
+                    .utilisateurId(utilisateur != null ? utilisateur.getId() : null)
+                    .referenceOperation("TRANSFERT-" + transfertId)
+                    .details(detailsEvt)
+                    .build();
+            evenementTracabiliteService.enregistrer(evt);
+        }
+
+        if (transfert.getDateReception() == null) {
+            transfert.setDateReception(LocalDateTime.now());
+        }
+        transfert.setStatut(StatutTransfert.RECU_PARTIELLEMENT);
         transfertRepository.save(transfert);
     }
 

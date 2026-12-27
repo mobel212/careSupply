@@ -1,74 +1,54 @@
-
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
-    <title>Lots à contrôler - CareSupply</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lots &agrave; contr&ocirc;ler | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
-
 <body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">CONTR&Ocirc;LE QUALIT&Eacute;</span>
+            <h1>Lots &agrave; contr&ocirc;ler</h1>
+            <p>Liste des lots en attente de contr&ocirc;le qualit&eacute;.</p>
+        </div>
+        <div class="actions">
+            <a th:href="@{/qualite/lots}" class="btn btn-secondary">&larr; Tous les lots</a>
+            <a th:href="@{/qualite/controles/nouveau}" class="btn btn-primary">+ Nouveau contr&ocirc;le</a>
+        </div>
+    </div>
 
-<h1>Lots à contrôler</h1>
-
-<p>Liste des lots en attente de contrôle qualité.</p>
-
-<p>
-    <a th:href="@{/qualite/lots}">
-        Retour à la liste des lots
-    </a>
-</p>
-
-<table border="1" cellpadding="10">
-
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Numéro du lot</th>
-        <th>Produit</th>
-        <th>Date fabrication</th>
-        <th>Date péremption</th>
-        <th>Statut</th>
-        <th>Action</th>
-    </tr>
-    </thead>
-
-    <tbody>
-    <div th:replace="~{fragments/navbar :: navbar}"></div>
-
-    <tr th:each="lot : ${listeLots}">
-
-        <td th:text="${lot.id}"></td>
-
-        <td th:text="${lot.numeroLot}"></td>
-
-        <td th:text="${lot.produit.designation}"></td>
-
-        <td th:text="${lot.dateFabrication}"></td>
-
-        <td th:text="${lot.datePeremption}"></td>
-
-        <td th:text="${lot.statut}"></td>
-
-        <td>
-            <a th:href="@{/qualite/lots/{id}(id=${lot.id})}">
-                Examiner le lot
-            </a>
-        </td>
-
-    </tr>
-
-    <tr th:if="${#lists.isEmpty(listeLots)}">
-        <td colspan="7">Aucun lot à contrôler.</td>
-    </tr>
-
-    </tbody>
-
-</table>
-
+    <section class="panel">
+        <div class="panel-header">
+            <h2>En attente de validation</h2>
+            <span class="badge badge-warning" th:text="${#lists.size(listeLots)} + ' lot(s)'">0</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(listeLots)}">Aucun lot &agrave; contr&ocirc;ler actuellement.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(listeLots)}">
+            <table>
+                <thead>
+                <tr><th>ID</th><th>Num&eacute;ro du lot</th><th>Produit</th><th>Fabrication</th><th>P&eacute;remption</th><th>Statut</th><th class="text-end">Action</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="lot : ${listeLots}">
+                    <td th:text="${lot.id}"></td>
+                    <td class="reference-cell" th:text="${lot.numeroLot}"></td>
+                    <td th:text="${lot.produit != null ? lot.produit.designation : '-'}"></td>
+                    <td th:text="${@fmt.date(lot.dateFabrication)}"></td>
+                    <td th:text="${@fmt.date(lot.datePeremption)}"></td>
+                    <td><span class="badge badge-warning" th:text="${lot.statut}"></span></td>
+                    <td class="text-end">
+                        <a th:href="@{/qualite/lots/{id}(id=${lot.id})}" class="btn btn-sm btn-primary">Examiner</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
 </body>
 </html>

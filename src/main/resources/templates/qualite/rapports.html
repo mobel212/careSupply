@@ -23,7 +23,7 @@
                 <tbody><tr th:each="rapport : ${rapports}">
                     <td class="reference-cell" th:text="${rapport.referenceOperation}"></td>
                     <td th:text="${rapport.numeroLot}"></td><td th:text="${rapport.designationProduit}"></td>
-                    <td th:text="${rapport.dateControle}"></td>
+                    <td th:text="${@fmt.instant(rapport.dateControle)}"></td>
                     <td th:text="${rapport.nomUtilisateur != null ? rapport.nomUtilisateur : 'Non renseigné'}"></td>
                     <td><span class="badge" th:classappend="${rapport.resultat == 'CONFORME'} ? ' badge-success' : ' badge-danger'" th:text="${rapport.resultat}"></span></td>
                     <td><a th:href="@{/qualite/rapports/{id}(id=${rapport.id})}" class="btn btn-sm btn-secondary">Consulter</a></td>

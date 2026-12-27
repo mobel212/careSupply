@@ -1,56 +1,68 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
-    <title>Nouveau contrôle qualité</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouveau contr&ocirc;le qualit&eacute; | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">CONTR&Ocirc;LE QUALIT&Eacute;</span>
+            <h1>Nouveau contr&ocirc;le qualit&eacute;</h1>
+            <p>Un rapport MongoDB est g&eacute;n&eacute;r&eacute; automatiquement &agrave; l&rsquo;enregistrement.</p>
+        </div>
+        <a th:href="@{/qualite/lots}" class="btn btn-secondary">&larr; Retour aux lots</a>
+    </div>
 
-
-<h1>Nouveau contrôle qualité</h1>
-
-<p th:if="${message}" th:text="${message}"></p>
-
-<form th:action="@{/qualite/controles/ajouter}"
-      th:object="${controle}"
-      method="post">
-
-    <label>Date du contrôle :</label>
-    <input type="datetime-local" th:field="*{dateControle}" required>
-    <br><br>
-
-    <label>Résultat :</label>
-    <input type="text" th:field="*{resultat}" required>
-    <br><br>
-
-    <label>Observations :</label>
-    <textarea th:field="*{observations}"></textarea>
-    <br><br>
-
-    <label>Contrôle validé :</label>
-    <input type="checkbox" th:field="*{valide}">
-    <br><br>
-
-    <label>Lot concerné :</label>
-    <select name="lotId" required>
-        <option value="">-- Sélectionner un lot --</option>
-        <option th:each="lot : ${listeLots}"
-                th:value="${lot.id}"
-                th:text="${lot.numeroLot}">
-        </option>
-    </select>
-    <br><br>
-
-    <button type="submit">Enregistrer le contrôle</button>
-
-</form>
-
-<a th:href="@{/qualite/lots}">Retour aux lots</a>
-
+    <section class="panel" style="max-width: 760px;">
+        <div class="panel-header"><h2>Informations du contr&ocirc;le</h2></div>
+        <form th:action="@{/qualite/controles/ajouter}" th:object="${controle}" method="post">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="lotId" class="required-label">Lot concern&eacute;</label>
+                    <select id="lotId" name="lotId" required>
+                        <option value="">-- S&eacute;lectionner un lot --</option>
+                        <option th:each="lot : ${listeLots}"
+                                th:value="${lot.id}"
+                                th:selected="${selectedLotId != null and selectedLotId == lot.id}"
+                                th:text="${lot.numeroLot + (lot.produit != null ? ' — ' + lot.produit.designation : '')}"></option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="dateControle" class="required-label">Date du contr&ocirc;le</label>
+                    <input id="dateControle" type="datetime-local" th:field="*{dateControle}" required>
+                </div>
+                <div class="form-field">
+                    <label for="resultat" class="required-label">R&eacute;sultat</label>
+                    <select id="resultat" th:field="*{resultat}" required>
+                        <option value="">-- S&eacute;lectionner --</option>
+                        <option value="CONFORME">CONFORME</option>
+                        <option value="NON_CONFORME">NON_CONFORME</option>
+                        <option value="RESERVE">R&Eacute;SERVE</option>
+                    </select>
+                </div>
+                <div class="form-field" style="justify-content:center;">
+                    <label class="product-check">
+                        <input type="checkbox" th:field="*{valide}">
+                        Contr&ocirc;le valid&eacute;
+                    </label>
+                </div>
+                <div class="form-field full-width">
+                    <label for="observations">Observations</label>
+                    <textarea id="observations" rows="4" th:field="*{observations}" placeholder="Remarques et constats du contr&ocirc;le..."></textarea>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer le contr&ocirc;le</button>
+                <a th:href="@{/qualite/lots}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
 </body>
 </html>

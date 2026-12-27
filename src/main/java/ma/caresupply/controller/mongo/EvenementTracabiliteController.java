@@ -1,6 +1,5 @@
 package ma.caresupply.controller.mongo;
 
-import ma.caresupply.model.acteurs.Etablissement;
 import ma.caresupply.model.acteurs.Utilisateur;
 import ma.caresupply.model.mongo.EvenementTracabilite;
 import ma.caresupply.services.UtilisateurService;
@@ -12,57 +11,56 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import java.util.Collections;
 import java.util.List;
 
 @RequestMapping("/audit/operations")
 @Controller
 public class EvenementTracabiliteController {
     private final UtilisateurService utilisateurService;
-    private final EvenementTracabiliteService evenementTracabiliteService ;
+    private final EvenementTracabiliteService evenementTracabiliteService;
 
-    public EvenementTracabiliteController(UtilisateurService utilisateurService, EvenementTracabiliteService evenementTracabiliteService) {
+    public EvenementTracabiliteController(UtilisateurService utilisateurService,
+                                          EvenementTracabiliteService evenementTracabiliteService) {
         this.utilisateurService = utilisateurService;
         this.evenementTracabiliteService = evenementTracabiliteService;
     }
 
     @GetMapping
-    public String afficherOperations(Model model, Authentication authentication){
-        String email = authentication.getName();
-        Utilisateur user =  utilisateurService.trouverParEmail(email);
-
-        List<EvenementTracabilite> operationsParSource = evenementTracabiliteService.trouverTousPourSource(user.getEtablissement().getId());
-        List<EvenementTracabilite> operationsParDest = evenementTracabiliteService.trouverTousPourDestination(user.getEtablissement().getId());
-
-        model.addAttribute("operationsParSource" , operationsParSource);
-        model.addAttribute("operationsParDest" , operationsParDest);
-
-
-        return "/audit/operations";
+    public String afficherOperations(Model model, Authentication authentication) {
+        Utilisateur user = utilisateurService.trouverParEmail(authentication.getName());
+        if (user.getEtablissement() != null) {
+            Long etabId = user.getEtablissement().getId();
+            model.addAttribute("operationsParSource", evenementTracabiliteService.trouverTousPourSource(etabId));
+            model.addAttribute("operationsParDest", evenementTracabiliteService.trouverTousPourDestination(etabId));
+            model.addAttribute("toutesOperations", Collections.emptyList());
+            model.addAttribute("modeGlobal", false);
+        } else {
+            List<EvenementTracabilite> tous = evenementTracabiliteService.trouverTous();
+            model.addAttribute("toutesOperations", tous);
+            model.addAttribute("operationsParSource", Collections.emptyList());
+            model.addAttribute("operationsParDest", Collections.emptyList());
+            model.addAttribute("modeGlobal", true);
+        }
+        model.addAttribute("pageTitle", "Opérations de traçabilité");
+        return "audit/operations";
     }
 
     @GetMapping("/{referenceOperation}")
-    public String afficherDetailsOperation(
-            @PathVariable String referenceOperation,
-            Model model){
-
-        List<EvenementTracabilite> listeEvents =
-                evenementTracabiliteService.trouverParOperation(referenceOperation);
-        model.addAttribute("evenements" , listeEvents);
-        model.addAttribute("referenceOperation" , referenceOperation);
-
-        return "/audit/details-operation";
+    public String afficherDetailsOperation(@PathVariable String referenceOperation, Model model) {
+        List<EvenementTracabilite> listeEvents = evenementTracabiliteService.trouverParOperation(referenceOperation);
+        model.addAttribute("evenements", listeEvents);
+        model.addAttribute("referenceOperation", referenceOperation);
+        model.addAttribute("pageTitle", "Opération " + referenceOperation);
+        return "audit/details-operation";
     }
 
     @GetMapping("/lots/{lotId}")
-    public String afficherHistoriqueLot(
-            @PathVariable Long lotId,
-            Model model){
-        List<EvenementTracabilite> listeEvents =
-                evenementTracabiliteService.trouverParLot(lotId);
-        model.addAttribute("evenements" , listeEvents);
-
-
-        return "/audit/historique-lot";
+    public String afficherHistoriqueLot(@PathVariable Long lotId, Model model) {
+        List<EvenementTracabilite> listeEvents = evenementTracabiliteService.trouverParLot(lotId);
+        model.addAttribute("evenements", listeEvents);
+        model.addAttribute("lotId", lotId);
+        model.addAttribute("pageTitle", "Historique du lot #" + lotId);
+        return "audit/historique-lot";
     }
-
 }

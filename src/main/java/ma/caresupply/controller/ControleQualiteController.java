@@ -21,12 +21,12 @@ public class ControleQualiteController {
     private final LotService lotService;
     private final UtilisateurService utilisateurService;
 
-    @GetMapping("/nouveau.html")
-    public String afficherFormulaire(Model model) {
-
+    @GetMapping({"/nouveau", "/nouveau.html"})
+    public String afficherFormulaire(@RequestParam(required = false) Long lotId, Model model) {
         model.addAttribute("controle", new ControleQualite());
         model.addAttribute("listeLots", lotService.getAllLots());
-
+        model.addAttribute("selectedLotId", lotId);
+        model.addAttribute("pageTitle", "Nouveau contrôle qualité");
         return "qualite/controle-form";
     }
 
@@ -36,19 +36,10 @@ public class ControleQualiteController {
             @RequestParam Long lotId,
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
-
-        Utilisateur utilisateur =
-                utilisateurService.trouverParEmail(authentication.getName());
-
+        Utilisateur utilisateur = utilisateurService.trouverParEmail(authentication.getName());
         controle.setControleur(utilisateur);
-
         controleQualiteService.ajouterControle(controle, lotId);
-
-        redirectAttributes.addFlashAttribute(
-                "message",
-                "Contrôle qualité ajouté avec succès !"
-        );
-
-        return "redirect:/qualite/lots";
+        redirectAttributes.addFlashAttribute("successMessage", "Contrôle qualité ajouté avec succès !");
+        return "redirect:/qualite/lots/" + lotId;
     }
 }

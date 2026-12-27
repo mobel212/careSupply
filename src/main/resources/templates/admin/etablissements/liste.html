@@ -1,47 +1,44 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
-    <title>Établissements - CareSupply</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>&Eacute;tablissements | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">ADMINISTRATION</span>
+            <h1>&Eacute;tablissements</h1>
+            <p>D&eacute;p&ocirc;ts et pharmacies enregistr&eacute;s dans CareSupply.</p>
+        </div>
+        <a th:href="@{/admin/etablissements/nouveau}" class="btn btn-primary">+ Ajouter un &eacute;tablissement</a>
+    </div>
 
-
-<h1>Liste des établissements</h1>
-
-<a th:href="@{/admin/etablissements/nouveau}">
-    Ajouter un établissement
-</a>
-
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Nom</th>
-        <th>Adresse</th>
-        <th>Type</th>
-    </tr>
-    </thead>
-
-    <tbody>
-    <tr th:each="e : ${etablissements}">
-        <td th:text="${e.id}"></td>
-        <td th:text="${e.nom}"></td>
-        <td th:text="${e.adresse}"></td>
-        <td th:text="${e.class.simpleName}"></td>
-    </tr>
-    </tbody>
-</table>
-
-<p th:if="${#lists.isEmpty(etablissements)}">
-    Aucun établissement enregistré.
-</p>
-
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Liste des &eacute;tablissements</h2>
+            <span class="badge" th:text="${#lists.size(etablissements)} + ' &eacute;tablissement(s)'">0</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(etablissements)}">Aucun &eacute;tablissement enregistr&eacute;.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(etablissements)}">
+            <table>
+                <thead><tr><th>ID</th><th>Nom</th><th>Adresse</th><th>Type</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${etablissements}">
+                    <td th:text="${e.id}"></td>
+                    <td class="reference-cell" th:text="${e.nom}"></td>
+                    <td th:text="${e.adresse ?: '-'}"></td>
+                    <td><span class="badge badge-info" th:text="${e.class.simpleName}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
 </body>
 </html>

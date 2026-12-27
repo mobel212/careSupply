@@ -1,54 +1,59 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
-    <title>Nouveau rappel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouveau rappel | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">CONTR&Ocirc;LE QUALIT&Eacute;</span>
+            <h1>D&eacute;clarer un rappel de lot</h1>
+            <p>Le lot s&eacute;lectionn&eacute; sera automatiquement bloqu&eacute; &agrave; l&rsquo;enregistrement.</p>
+        </div>
+        <a th:href="@{/qualite/rappels}" class="btn btn-secondary">&larr; Retour aux rappels</a>
+    </div>
 
-
-<h1>Enregistrer un nouveau rappel</h1>
-
-<form th:action="@{/qualite/rappels/ajouter}"
-      th:object="${rappel}"
-      method="post">
-
-    <label>Date du rappel :</label>
-    <input type="date" th:field="*{dateRappel}" required>
-    <br><br>
-
-    <label>Motif :</label>
-    <textarea th:field="*{motif}" required></textarea>
-    <br><br>
-
-    <label>Statut :</label>
-    <select th:field="*{statut}" required>
-        <option value="">-- Choisir un statut --</option>
-        <option value="EN_COURS">En cours</option>
-        <option value="TERMINE">Terminé</option>
-    </select>
-    <br><br>
-
-    <label>Lot concerné :</label>
-    <select name="idLot" required>
-        <option value="">-- Choisir un lot --</option>
-        <option th:each="lot : ${listeLots}"
-                th:value="${lot.id}"
-                th:text="${lot.numeroLot}">
-        </option>
-    </select>
-    <br><br>
-
-    <button type="submit">Enregistrer le rappel</button>
-
-</form>
-
-<a th:href="@{/qualite/rappels}">Retour à la liste</a>
-
+    <section class="panel" style="max-width: 760px;">
+        <div class="panel-header"><h2>Informations du rappel</h2></div>
+        <form th:action="@{/qualite/rappels/ajouter}" th:object="${rappel}" method="post">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="idLot" class="required-label">Lot concern&eacute;</label>
+                    <select id="idLot" name="idLot" required>
+                        <option value="">-- Choisir un lot --</option>
+                        <option th:each="lot : ${listeLots}" th:value="${lot.id}"
+                                th:text="${lot.numeroLot + (lot.produit != null ? ' — ' + lot.produit.designation : '')}"></option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="dateRappel" class="required-label">Date du rappel</label>
+                    <input id="dateRappel" type="date" th:field="*{dateRappel}" required>
+                </div>
+                <div class="form-field">
+                    <label for="statut" class="required-label">Statut</label>
+                    <select id="statut" th:field="*{statut}" required>
+                        <option value="">-- Choisir un statut --</option>
+                        <option value="EN_COURS">En cours</option>
+                        <option value="TERMINE">Termin&eacute;</option>
+                    </select>
+                </div>
+                <div class="form-field full-width">
+                    <label for="motif" class="required-label">Motif</label>
+                    <textarea id="motif" rows="4" th:field="*{motif}" placeholder="D&eacute;crivez la raison sanitaire ou technique du rappel..." required></textarea>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger">Enregistrer le rappel et bloquer le lot</button>
+                <a th:href="@{/qualite/rappels}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
 </body>
 </html>

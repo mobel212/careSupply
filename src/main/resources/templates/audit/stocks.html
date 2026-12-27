@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit — Stocks | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">AUDIT ET TRA&Ccedil;ABILIT&Eacute;</span>
+            <h1>Stocks (lecture seule)</h1>
+            <p>&Eacute;tat des stocks sur tous les d&eacute;p&ocirc;ts.</p>
+        </div>
+        <a th:href="@{/audit/tableau-de-bord}" class="btn btn-secondary">&larr; Tableau de bord</a>
+    </div>
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Lignes de stock</h2>
+            <span class="badge" th:text="${#lists.size(stocks)} + ' ligne(s)'">0</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(stocks)}">Aucun stock enregistr&eacute;.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(stocks)}">
+            <table>
+                <thead><tr><th>D&eacute;p&ocirc;t</th><th>Produit</th><th>Lot</th><th>Statut lot</th><th class="text-end">Physique</th><th class="text-end">R&eacute;serv&eacute;</th><th class="text-end">Disponible</th><th class="text-end">Seuil min.</th><th>Emplacement</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${stocks}">
+                    <td th:text="${s.depot != null ? s.depot.nom : '-'}"></td>
+                    <td class="reference-cell" th:text="${s.lot != null and s.lot.produit != null ? s.lot.produit.designation : '-'}"></td>
+                    <td th:text="${s.lot != null ? s.lot.numeroLot : '-'}"></td>
+                    <td><span class="badge badge-info" th:text="${s.lot != null ? s.lot.statut : '-'}"></span></td>
+                    <td class="text-end" th:text="${s.quantitePhysique}"></td>
+                    <td class="text-end" th:text="${s.quantiteReservee}"></td>
+                    <td class="text-end fw-bold" th:text="${s.quantitePhysique - s.quantiteReservee}"></td>
+                    <td class="text-end" th:text="${s.seuilMinimum}"></td>
+                    <td th:text="${s.emplacement ?: '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

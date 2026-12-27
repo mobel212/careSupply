@@ -1,66 +1,39 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <body th:fragment="commandeInfos(commande)">
-<!-- ===== Infos générales ===== -->
-<div class="card mb-4">
-    <div class="card-header fw-semibold">Informations générales</div>
-    <div class="card-body">
-        <div class="row g-3">
-
-            <div class="col-md-4">
-                <div class="text-muted small">Date de commande</div>
-                <div th:text="${commande.dateCommande}">2024-01-01</div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="text-muted small">Date de livraison prévue</div>
-                <div th:text="${commande.dateLivraisonPrevue != null ? commande.dateLivraisonPrevue : '-'}">-</div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="text-muted small">Statut</div>
-                <span class="badge"
-                      th:classappend="${commande.statut != null and commande.statut.name() == 'LIVREE'} ? 'bg-success'
-                                          : (${commande.statut != null and commande.statut.name() == 'ANNULEE'} ? 'bg-danger' : 'bg-secondary')"
-                      th:text="${commande.statut}">STATUT</span>
-            </div>
-
-            <div class="col-md-4">
-                <div class="text-muted small">Fournisseur</div>
-                <div th:text="${commande.fournisseur != null ? commande.fournisseur.nom : '-'}">-</div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="text-muted small">Dépôt</div>
-                <div th:text="${commande.depot != null ? commande.depot.nom : '-'}">-</div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="text-muted small">Acheteur</div>
-                <div th:text="${commande.acheteur != null ? commande.acheteur.nom + ' ' + commande.acheteur.prenom : '-'}">-</div>
-            </div>
-
-        </div>
+<section class="panel">
+    <div class="panel-header">
+        <h2>Informations g&eacute;n&eacute;rales</h2>
+        <span class="badge"
+              th:classappend="${commande.statut != null and commande.statut.name() == 'LIVREE'} ? ' badge-success'
+                  : (${commande.statut != null and commande.statut.name() == 'ANNULEE'} ? ' badge-danger'
+                  : (${commande.statut != null and commande.statut.name() == 'PARTIELLEMENT_LIVREE'} ? ' badge-warning' : ' badge-info'))"
+              th:text="${commande.statut}">STATUT</span>
     </div>
-</div>
+    <dl class="detail-grid">
+        <div><dt>Date de commande</dt><dd th:text="${@fmt.date(commande.dateCommande)}">-</dd></div>
+        <div><dt>Livraison pr&eacute;vue</dt><dd th:text="${@fmt.date(commande.dateLivraisonPrevue)}">-</dd></div>
+        <div><dt>Fournisseur</dt><dd th:text="${commande.fournisseur != null ? commande.fournisseur.nom : '-'}">-</dd></div>
+        <div><dt>D&eacute;p&ocirc;t</dt><dd th:text="${commande.depot != null ? commande.depot.nom : '-'}">-</dd></div>
+        <div><dt>Acheteur</dt><dd th:text="${commande.acheteur != null ? commande.acheteur.nom : '-'}">-</dd></div>
+        <div><dt>Montant total</dt><dd class="price-cell" th:text="${commande.montantTotal == null ? '—' : #numbers.formatDecimal(commande.montantTotal, 1, 2) + ' MAD'}">—</dd></div>
+    </dl>
+</section>
 
-<!-- ===== Lignes de commande ===== -->
-<div class="card mb-4">
-    <div class="card-header fw-semibold">Lignes de commande</div>
-    <div class="card-body p-0">
-
-        <div th:if="${#lists.isEmpty(commande.lignes)}" class="p-3 text-muted">
-            Aucune ligne dans cette commande.
-        </div>
-
-        <table th:unless="${#lists.isEmpty(commande.lignes)}"
-               class="table table-striped table-hover align-middle mb-0">
-            <thead class="table-dark">
+<section class="panel">
+    <div class="panel-header">
+        <h2>Lignes de commande</h2>
+        <span class="badge" th:text="${#lists.size(commande.lignes)} + ' ligne(s)'">0 ligne</span>
+    </div>
+    <div class="empty-state" th:if="${#lists.isEmpty(commande.lignes)}">Aucune ligne dans cette commande.</div>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(commande.lignes)}">
+        <table>
+            <thead>
             <tr>
                 <th>#</th>
                 <th>Produit</th>
-                <th class="text-end">Quantité commandée</th>
+                <th class="text-end">Quantit&eacute; command&eacute;e</th>
+                <th class="text-end">Quantit&eacute; re&ccedil;ue</th>
                 <th class="text-end">Prix unitaire</th>
                 <th class="text-end">Sous-total</th>
             </tr>
@@ -70,20 +43,19 @@
                 <td th:text="${iter.index + 1}">1</td>
                 <td th:text="${l.produit != null ? l.produit.designation : '-'}">Produit</td>
                 <td class="text-end" th:text="${l.quantiteCommandee}">0</td>
-                <td class="text-end" th:text="${l.prixUnitaire == null ? '—' : #numbers.formatDecimal(l.prixUnitaire, 1, 2) + ' MAD'}">—</td>
-                <td class="text-end" th:text="${l.sousTotal == null ? '—' : #numbers.formatDecimal(l.sousTotal, 1, 2) + ' MAD'}">—</td>
+                <td class="text-end" th:text="${l.quantiteRecue}">0</td>
+                <td class="text-end price-cell" th:text="${l.prixUnitaire == null ? '—' : #numbers.formatDecimal(l.prixUnitaire, 1, 2) + ' MAD'}">—</td>
+                <td class="text-end price-cell" th:text="${l.sousTotal == null ? '—' : #numbers.formatDecimal(l.sousTotal, 1, 2) + ' MAD'}">—</td>
             </tr>
             </tbody>
             <tfoot>
-            <tr class="fw-bold">
-                <td colspan="4" class="text-end">Montant total</td>
-                <td class="text-end" th:text="${commande.montantTotal == null ? '—' : #numbers.formatDecimal(commande.montantTotal, 1, 2) + ' MAD'}">—</td>
+            <tr>
+                <td colspan="5" class="text-end fw-bold">Montant total</td>
+                <td class="text-end price-cell" th:text="${commande.montantTotal == null ? '—' : #numbers.formatDecimal(commande.montantTotal, 1, 2) + ' MAD'}">—</td>
             </tr>
             </tfoot>
         </table>
-
     </div>
-</div>
-
+</section>
 </body>
 </html>

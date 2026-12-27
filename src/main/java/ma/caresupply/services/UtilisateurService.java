@@ -112,4 +112,18 @@ public class UtilisateurService {
         utilisateur.setActif(false);
         utilisateurRepository.save(utilisateur);
     }
+
+    public void activer(Long id) {
+        Utilisateur utilisateur = trouverParId(id);
+        utilisateur.setActif(true);
+        utilisateurRepository.save(utilisateur);
+    }
+
+    public void supprimer(Long id, String currentUserEmail) {
+        Utilisateur utilisateur = trouverParId(id);
+        if (utilisateur.getEmail() != null && utilisateur.getEmail().equalsIgnoreCase(currentUserEmail)) {
+            throw new IllegalStateException("Vous ne pouvez pas supprimer votre propre compte connecté.");
+        }
+        utilisateurRepository.delete(utilisateur);
+    }
 }

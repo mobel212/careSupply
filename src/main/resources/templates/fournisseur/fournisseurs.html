@@ -1,59 +1,66 @@
-
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>Liste des fournisseurs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fournisseurs | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<h1>Gestion des fournisseurs</h1>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">PARTENAIRES</span>
+            <h1>Fournisseurs</h1>
+            <p>Liste des fournisseurs pharmaceutiques agr&eacute;&eacute;s.</p>
+        </div>
+        <a sec:authorize="hasRole('ADMINISTRATEUR')" th:href="@{/fournisseurs/nouveau}" class="btn btn-primary">+ Ajouter un fournisseur</a>
+    </div>
 
-<a th:href="@{/fournisseurs/nouveau.html}" class="btn btn-primary">
-    Ajouter un fournisseur
-</a>
-<p th:if="${success}" th:text="${success}"></p>
-
-<table border="1" cellpadding="10">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Nom</th>
-        <th>Adresse</th>
-        <th>Téléphone</th>
-        <th>Email</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-
-    <tbody>
-    <tr th:each="f : ${listeFournisseurs}">
-        <td th:text="${f.id}"></td>
-        <td th:text="${f.nom}"></td>
-        <td th:text="${f.adresse}"></td>
-        <td th:text="${f.telephone}"></td>
-        <td th:text="${f.email}"></td>
-        <td>
-            <a th:href="@{/fournisseurs/{id}(id=${f.id})}">Details</a>
-            <a th:href="@{/fournisseurs/modifier/{id}(id=${f.id})}">Modifier</a>
-            <form th:action="@{/fournisseurs/supprimer/{id}(id=${f.id})}"
-                  method="post"
-                  style="display:inline;">
-                <button type="submit">Supprimer</button>
-            </form>
-        </td>
-    </tr>
-    <tr th:if="${#lists.isEmpty(listeFournisseurs)}">
-        <td colspan="6">Aucun fournisseur enregistré.</td>
-    </tr>
-    </tbody>
-</table>
-
-
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Fournisseurs enregistr&eacute;s</h2>
+            <span class="badge" th:text="${#lists.size(listeFournisseurs)} + ' fournisseur(s)'">0</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(listeFournisseurs)}">Aucun fournisseur enregistr&eacute;.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(listeFournisseurs)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Adresse</th>
+                    <th>T&eacute;l&eacute;phone</th>
+                    <th>Email</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="f : ${listeFournisseurs}">
+                    <td th:text="${f.id}"></td>
+                    <td class="reference-cell" th:text="${f.nom}"></td>
+                    <td th:text="${f.adresse ?: '-'}"></td>
+                    <td th:text="${f.telephone ?: '-'}"></td>
+                    <td th:text="${f.email ?: '-'}"></td>
+                    <td class="text-end">
+                        <div class="table-actions end">
+                            <a th:href="@{/fournisseurs/{id}(id=${f.id})}" class="btn btn-sm btn-secondary">D&eacute;tails</a>
+                            <a sec:authorize="hasRole('ADMINISTRATEUR')" th:href="@{/fournisseurs/modifier/{id}(id=${f.id})}" class="btn btn-sm btn-secondary">Modifier</a>
+                            <form sec:authorize="hasRole('ADMINISTRATEUR')"
+                                  th:action="@{/fournisseurs/supprimer/{id}(id=${f.id})}"
+                                  method="post" class="inline-form"
+                                  onsubmit="return confirm('Supprimer ce fournisseur ?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
 </body>
 </html>

@@ -1,54 +1,53 @@
-
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
-    <title>Formulaire fournisseur</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${fournisseur.id == null ? 'Nouveau fournisseur' : 'Modifier le fournisseur'} + ' | CareSupply'">Fournisseur</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">PARTENAIRES</span>
+            <h1 th:text="${fournisseur.id == null ? 'Ajouter un fournisseur' : 'Modifier le fournisseur'}">Fournisseur</h1>
+            <p>Renseignez les coordonn&eacute;es officielles du fournisseur.</p>
+        </div>
+        <a th:href="@{/fournisseurs}" class="btn btn-secondary">&larr; Retour &agrave; la liste</a>
+    </div>
 
-
-<h1 th:text="${fournisseur.id == null ? 'Ajouter un fournisseur' : 'Modifier un fournisseur'}">
-</h1>
-
-<form th:object="${fournisseur}"
-      th:action="${fournisseur.id == null}
-          ? @{/fournisseurs/ajouter}
-          : @{/fournisseurs/modifier/{id}(id=${fournisseur.id})}"
-      method="post">
-
-    <label>Nom :</label>
-    <input type="text" th:field="*{nom}" required>
-    <span th:if="${#fields.hasErrors('nom')}"
-          th:errors="*{nom}"></span>
-
-    <br><br>
-
-    <label>Adresse :</label>
-    <input type="text" th:field="*{adresse}">
-
-    <br><br>
-
-    <label>Téléphone :</label>
-    <input type="text" th:field="*{telephone}">
-
-    <br><br>
-
-    <label>Email :</label>
-    <input type="email" th:field="*{email}">
-
-    <br><br>
-
-    <button type="submit">Enregistrer</button>
-
-    <a th:href="@{/fournisseurs}">Annuler</a>
-
-</form>
-
+    <section class="panel" style="max-width: 760px;">
+        <div class="panel-header"><h2>Informations du fournisseur</h2></div>
+        <form th:action="${fournisseur.id == null ? '/fournisseurs/ajouter' : '/fournisseurs/modifier/' + fournisseur.id}"
+              th:object="${fournisseur}" method="post">
+            <div class="form-grid">
+                <div class="form-field full-width">
+                    <label for="nom" class="required-label">Nom</label>
+                    <input id="nom" type="text" th:field="*{nom}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></span>
+                </div>
+                <div class="form-field full-width">
+                    <label for="adresse">Adresse</label>
+                    <input id="adresse" type="text" th:field="*{adresse}">
+                </div>
+                <div class="form-field">
+                    <label for="telephone">T&eacute;l&eacute;phone</label>
+                    <input id="telephone" type="text" th:field="*{telephone}">
+                </div>
+                <div class="form-field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" th:field="*{email}">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" th:text="${fournisseur.id == null ? 'Ajouter' : 'Enregistrer'}">Enregistrer</button>
+                <a th:href="@{/fournisseurs}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
 </body>
 </html>

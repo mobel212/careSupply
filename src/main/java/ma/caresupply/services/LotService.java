@@ -110,14 +110,22 @@ public class LotService {
         details.put("dateFabrication", lot.getDateFabrication());
         details.put("datePeremption", lot.getDatePeremption());
 
+        Integer quantite = null;
+        if (lot.getLigneReception() != null) {
+            if (lot.getLigneReception().getQuantiteRecue() > 0) {
+                quantite = lot.getLigneReception().getQuantiteRecue();
+            } else if (lot.getLigneReception().getLigneCommande() != null) {
+                quantite = lot.getLigneReception().getLigneCommande().getQuantiteCommandee();
+            }
+        }
+
         EvenementTracabilite evt = EvenementTracabilite.builder()
                 .typeEvenement(typeEvenement)
                 .dateEvenement(Instant.now())
                 .lotId(lot.getId())
                 .numeroLot(lot.getNumeroLot())
                 .produitId(lot.getProduit() != null ? lot.getProduit().getId() : null)
-                .quantite(lot.getLigneReception().getQuantiteRecue() == 0
-                        ? lot.getLigneReception().getLigneCommande().getQuantiteCommandee() : null)   // ⚠️ adapter le getter
+                .quantite(quantite)
                 .sourceId(null)
                 .destinationId(null)
                 .utilisateurId(utilisateurId)

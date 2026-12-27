@@ -64,7 +64,7 @@ public class EvenementTracabiliteService {
 
     // Récupérer tous les événements
     public List<EvenementTracabilite> trouverTous() {
-        return repository.findAll();
+        return repository.findAllByOrderByDateEvenementDesc();
     }
     public List<EvenementTracabilite> trouverTousPourSource(Long sourceId) {
         return repository.findBySourceIdOrderByDateEvenementDesc(sourceId);

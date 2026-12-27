@@ -16,6 +16,7 @@ public class ControleQualiteService {
     private final LotRepository lotRepository;
     private final RapportQualiteService rapportQualiteService;
 
+    @org.springframework.transaction.annotation.Transactional
     public ControleQualite ajouterControle(
             ControleQualite controle,
             Long lotId) {
@@ -25,8 +26,11 @@ public class ControleQualiteService {
                         new RuntimeException("Lot introuvable"));
 
         controle.setLot(lot);
+        if (controle.getDateControle() == null) {
+            controle.setDateControle(java.time.LocalDateTime.now());
+        }
 
-        // Enregistrement officiel dans PostgreSQL
+        // Enregistrement officiel dans la base relationnelle
         ControleQualite controleSauve =
                 controleQualiteRepository.save(controle);
 

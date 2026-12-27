@@ -1,130 +1,121 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouvelle demande de transfert | CareSupply</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-
-    <meta charset="UTF-8"/>
-    <title>Nouvelle demande de transfert</title>
-    <style>
-        *{box-sizing:border-box}
-        body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-            background:#f5f6f8;color:#1f2328;line-height:1.5;padding:32px 20px}
-        .card{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;
-            border-radius:10px;padding:28px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-        h1{margin:0 0 4px;font-size:24px}
-        h2{font-size:17px;margin:28px 0 12px}
-        .subtitle{margin:0 0 24px;color:#6b7280;font-size:14px}
-        label{display:block;font-size:13px;font-weight:600;color:#374151;margin:14px 0 4px}
-        select,input[type=number]{width:100%;padding:9px 10px;font-size:14px;
-            border:1px solid #d1d5db;border-radius:6px;background:#fff;color:#1f2328}
-        select:focus,input[type=number]:focus{outline:none;border-color:#2563eb;
-            box-shadow:0 0 0 3px rgba(37,99,235,.15)}
-        .ligne{padding:16px;border:1px solid #e5e7eb;border-radius:8px;
-            margin-bottom:12px;background:#fafafa;position:relative}
-        button{font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;
-            border-radius:6px;padding:9px 16px;border:1px solid transparent;transition:.15s}
-        button[type=submit]{background:#2563eb;color:#fff;width:100%;margin-top:24px;padding:11px}
-        button[type=submit]:hover{background:#1d4ed8}
-        #addLigne{background:#fff;color:#2563eb;border-color:#2563eb;margin-top:4px}
-        #addLigne:hover{background:#eff6ff}
-        .removeLigne{background:#fff;color:#dc2626;border-color:#dc2626;
-            margin-top:12px;padding:6px 12px;font-size:13px}
-        .removeLigne:hover{background:#fef2f2}
-        [th\\:if] div,div[th\\:if]{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;
-            border-radius:6px;padding:10px 14px;margin-bottom:16px;font-size:14px}
-    </style>
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-
-
-<div class="card">
-
-    <div th:if="${errorMessage}">
-        <div th:text="${errorMessage}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">GESTION DE LA PHARMACIE</span>
+            <h1>Nouvelle demande de transfert</h1>
+            <p>S&eacute;lectionnez un d&eacute;p&ocirc;t d&rsquo;origine et les produits souhait&eacute;s.</p>
+        </div>
+        <a th:href="@{/pharmacie/mes-transferts}" class="btn btn-secondary">&larr; Retour &agrave; mes transferts</a>
     </div>
 
-    <h1>Nouvelle demande de transfert</h1>
-    <p class="subtitle">Aperçu fonctionnel de la page</p>
-
-    <form th:action="@{/transferts/ajouter}"
-          th:object="${demande}"
-          method="post">
-
-        <label>Dépôt d'origine</label>
-        <select th:field="*{depotOrigineId}" required>
-            <option value="">-- Choisir un dépôt --</option>
-            <option th:each="d : ${depots}"
-                    th:value="${d.id}"
-                    th:text="${d.nom}"></option>
-        </select>
-
-        <h2>Produits demandés</h2>
-
-        <div id="lignes">
-            <div class="ligne" th:each="l, stat : *{lignes}">
-                <label>Produit</label>
-                <select th:field="*{lignes[__${stat.index}__].produitId}" required>
-                    <option value="">-- Choisir un produit --</option>
-                    <option th:each="p : ${produits}"
-                            th:value="${p.id}"
-                            th:text="${p.designation}"></option>
+    <form th:action="@{/transferts/ajouter}" th:object="${demande}" method="post">
+        <section class="panel" style="max-width: 860px;">
+            <div class="panel-header"><h2>D&eacute;p&ocirc;t fournisseur</h2></div>
+            <div class="form-field" style="max-width: 440px;">
+                <label for="depotOrigineId" class="required-label">D&eacute;p&ocirc;t d&rsquo;origine</label>
+                <select id="depotOrigineId" th:field="*{depotOrigineId}" required>
+                    <option value="">-- S&eacute;lectionner un d&eacute;p&ocirc;t --</option>
+                    <option th:each="d : ${depots}" th:value="${d.id}" th:text="${d.nom}"></option>
                 </select>
+            </div>
+        </section>
 
-                <label>Quantité demandée</label>
-                <input type="number" min="1"
-                       th:field="*{lignes[__${stat.index}__].quantiteDemandee}"
-                       required/>
+        <section class="panel" style="max-width: 860px;">
+            <div class="panel-header">
+                <h2>Produits demand&eacute;s</h2>
+                <button type="button" class="btn btn-sm btn-primary" id="btnAjouterLigne">+ Ajouter un produit</button>
+            </div>
+            <div id="lignesContainer">
+                <div class="line-card ligne-transfert" th:each="l, stat : *{lignes}">
+                    <div class="form-grid" style="align-items:end;">
+                        <div class="form-field">
+                            <label class="required-label">Produit</label>
+                            <select th:field="*{lignes[__${stat.index}__].produitId}" required>
+                                <option value="">-- S&eacute;lectionner --</option>
+                                <option th:each="p : ${produits}" th:value="${p.id}" th:text="${p.designation}"></option>
+                            </select>
+                        </div>
+                        <div class="form-field" style="flex-direction:row;align-items:end;gap:10px;">
+                            <div style="flex:1;">
+                                <label class="required-label">Quantit&eacute; demand&eacute;e</label>
+                                <input type="number" min="1" th:field="*{lignes[__${stat.index}__].quantiteDemandee}" required>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-danger btn-supprimer-ligne">&times;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+                <a th:href="@{/pharmacie/mes-transferts}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </section>
+    </form>
+</main>
 
-                <button type="button" class="removeLigne">Supprimer</button>
+<template id="ligneTransfertTemplate">
+    <div class="line-card ligne-transfert">
+        <div class="form-grid" style="align-items:end;">
+            <div class="form-field">
+                <label class="required-label">Produit</label>
+                <select name="lignes[__INDEX__].produitId" required>
+                    <option value="">-- S&eacute;lectionner --</option>
+                    <option th:each="p : ${produits}" th:value="${p.id}" th:text="${p.designation}"></option>
+                </select>
+            </div>
+            <div class="form-field" style="flex-direction:row;align-items:end;gap:10px;">
+                <div style="flex:1;">
+                    <label class="required-label">Quantit&eacute; demand&eacute;e</label>
+                    <input type="number" min="1" value="1" name="lignes[__INDEX__].quantiteDemandee" required>
+                </div>
+                <button type="button" class="btn btn-sm btn-danger btn-supprimer-ligne">&times;</button>
             </div>
         </div>
-
-        <button type="button" id="addLigne">+ Ajouter un produit</button>
-
-        <template id="ligneTemplate">
-            <div class="ligne">
-                <label>Produit</label>
-                <select name="lignes[__INDEX__].produitId" required>
-                    <option value="">-- Choisir un produit --</option>
-                    <option th:each="p : ${produits}"
-                            th:value="${p.id}"
-                            th:text="${p.designation}"></option>
-                </select>
-
-                <label>Quantité demandée</label>
-                <input type="number" min="1"
-                       name="lignes[__INDEX__].quantiteDemandee"
-                       required/>
-
-                <button type="button" class="removeLigne">Supprimer</button>
-            </div>
-        </template>
-
-        <button type="submit">Envoyer</button>
-    </form>
-
-</div>
+    </div>
+</template>
 
 <script>
-    // index = nombre de lignes déjà rendues par Thymeleaf
-    let index = document.querySelectorAll('#lignes .ligne').length;
+    (function () {
+        const container = document.getElementById('lignesContainer');
+        const template = document.getElementById('ligneTransfertTemplate');
 
-    document.getElementById('addLigne').addEventListener('click', () => {
-        const tpl = document.getElementById('ligneTemplate').innerHTML
-            .replace(/__INDEX__/g, index++);
-        document.getElementById('lignes')
-            .insertAdjacentHTML('beforeend', tpl);
-    });
-
-    document.getElementById('lignes').addEventListener('click', (e) => {
-        if (e.target.classList.contains('removeLigne')) {
-            e.target.closest('.ligne').remove();
+        function reindexer() {
+            container.querySelectorAll('.ligne-transfert').forEach((el, idx) => {
+                el.querySelectorAll('[name]').forEach(input => {
+                    input.name = input.name.replace(/lignes\[\d+\]/, 'lignes[' + idx + ']');
+                });
+            });
         }
-    });
-</script>
 
+        function ajouterLigne() {
+            const html = template.innerHTML.replaceAll('__INDEX__', container.children.length);
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = html.trim();
+            container.appendChild(wrapper.firstElementChild);
+        }
+
+        document.getElementById('btnAjouterLigne').addEventListener('click', ajouterLigne);
+        container.addEventListener('click', e => {
+            const btn = e.target.closest('.btn-supprimer-ligne');
+            if (btn) {
+                btn.closest('.ligne-transfert').remove();
+                reindexer();
+            }
+        });
+
+        if (container.children.length === 0) ajouterLigne();
+    })();
+</script>
 </body>
 </html>

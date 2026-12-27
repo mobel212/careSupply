@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit — Mouvements | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">AUDIT ET TRA&Ccedil;ABILIT&Eacute;</span>
+            <h1>Mouvements de stock (lecture seule)</h1>
+            <p>Journal complet des mouvements physiques.</p>
+        </div>
+        <a th:href="@{/audit/tableau-de-bord}" class="btn btn-secondary">&larr; Tableau de bord</a>
+    </div>
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Mouvements</h2>
+            <span class="badge" th:text="${#lists.size(mouvements)} + ' mouvement(s)'">0</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(mouvements)}">Aucun mouvement enregistr&eacute;.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(mouvements)}">
+            <table>
+                <thead><tr><th>Date</th><th>D&eacute;p&ocirc;t</th><th>Produit / Lot</th><th>Type</th><th class="text-end">Quantit&eacute;</th><th>Motif</th><th>R&eacute;f&eacute;rence</th><th>Utilisateur</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${mouvements}">
+                    <td th:text="${@fmt.dateTime(m.dateMouvement)}"></td>
+                    <td th:text="${m.stock != null and m.stock.depot != null ? m.stock.depot.nom : '-'}"></td>
+                    <td th:text="${m.stock != null and m.stock.lot != null ? (m.stock.lot.produit != null ? m.stock.lot.produit.designation : '-') + ' / ' + m.stock.lot.numeroLot : '-'}"></td>
+                    <td><span class="badge badge-info" th:text="${m.type}"></span></td>
+                    <td class="text-end fw-bold" th:text="${m.quantite}"></td>
+                    <td th:text="${m.motif ?: '-'}"></td>
+                    <td class="reference-cell" th:text="${m.referenceOperation ?: '-'}"></td>
+                    <td th:text="${m.utilisateur != null ? m.utilisateur.nom : '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

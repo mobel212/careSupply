@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stocks | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">INVENTAIRE</span>
+            <h1>Gestion des stocks</h1>
+            <p>Visualisation des quantit&eacute;s physiques, r&eacute;serv&eacute;es et disponibles par lot.</p>
+        </div>
+        <div class="actions" sec:authorize="hasRole('GESTIONNAIRE_DEPOT')">
+            <a th:href="@{/mouvements-stock}" class="btn btn-secondary">Historique des mouvements</a>
+            <a th:href="@{/stocks/correction}" class="btn btn-primary">Corriger un stock</a>
+        </div>
+    </div>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Niveaux de stock</h2>
+            <span class="badge" th:text="${#lists.size(stocks)} + ' ligne(s)'">0 ligne</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(stocks)}">Aucun stock enregistr&eacute; pour le moment.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(stocks)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>D&eacute;p&ocirc;t</th>
+                    <th>Produit</th>
+                    <th>Lot</th>
+                    <th>P&eacute;remption</th>
+                    <th>Statut lot</th>
+                    <th class="text-end">Physique</th>
+                    <th class="text-end">R&eacute;serv&eacute;</th>
+                    <th class="text-end">Disponible</th>
+                    <th class="text-end">Seuil min.</th>
+                    <th>Emplacement</th>
+                    <th sec:authorize="hasRole('GESTIONNAIRE_DEPOT')" class="text-end">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${stocks}"
+                    th:classappend="${s.seuilMinimum > 0 and (s.quantitePhysique - s.quantiteReservee) <= s.seuilMinimum} ? 'stock-low'">
+                    <td th:text="${s.depot != null ? s.depot.nom : '-'}"></td>
+                    <td class="reference-cell" th:text="${s.lot != null and s.lot.produit != null ? s.lot.produit.designation : '-'}"></td>
+                    <td th:text="${s.lot != null ? s.lot.numeroLot : '-'}"></td>
+                    <td th:text="${s.lot != null ? @fmt.date(s.lot.datePeremption) : '-'}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${s.lot != null and s.lot.statut != null and s.lot.statut.name() == 'DISPONIBLE'} ? ' badge-success'
+                                  : (${s.lot != null and s.lot.statut != null and (s.lot.statut.name() == 'BLOQUE' or s.lot.statut.name() == 'PERIME' or s.lot.statut.name() == 'RAPPELE')} ? ' badge-danger' : ' badge-warning')"
+                              th:text="${s.lot != null ? s.lot.statut : '-'}"></span>
+                    </td>
+                    <td class="text-end" th:text="${s.quantitePhysique}"></td>
+                    <td class="text-end" th:text="${s.quantiteReservee}"></td>
+                    <td class="text-end fw-bold" th:text="${s.quantitePhysique - s.quantiteReservee}"></td>
+                    <td class="text-end" th:text="${s.seuilMinimum}"></td>
+                    <td th:text="${s.emplacement ?: '-'}"></td>
+                    <td sec:authorize="hasRole('GESTIONNAIRE_DEPOT')" class="text-end">
+                        <a th:href="@{/stocks/correction(stockId=${s.id})}" class="btn btn-sm btn-secondary">Corriger</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

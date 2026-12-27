@@ -1,94 +1,62 @@
-
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
-    <title>Détails du lot - CareSupply</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&eacute;tails du lot | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
-
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">CONTR&Ocirc;LE QUALIT&Eacute;</span>
+            <h1 th:text="'Lot ' + ${lot.numeroLot}">D&eacute;tails du lot</h1>
+            <p th:text="${lot.produit != null ? lot.produit.designation : 'Produit'}"></p>
+        </div>
+        <div class="actions">
+            <a th:href="@{/qualite/lots}" class="btn btn-secondary">&larr; Retour aux lots</a>
+            <a th:href="@{/qualite/controles/nouveau(lotId=${lot.id})}" class="btn btn-primary">+ Enregistrer un contr&ocirc;le</a>
+        </div>
+    </div>
 
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Informations g&eacute;n&eacute;rales</h2>
+            <span class="badge"
+                  th:classappend="${lot.statut != null and lot.statut.name() == 'DISPONIBLE'} ? ' badge-success'
+                      : (${lot.statut != null and (lot.statut.name() == 'BLOQUE' or lot.statut.name() == 'PERIME' or lot.statut.name() == 'RAPPELE')} ? ' badge-danger' : ' badge-warning')"
+                  th:text="${lot.statut}"></span>
+        </div>
+        <dl class="detail-grid">
+            <div><dt>ID</dt><dd th:text="${lot.id}"></dd></div>
+            <div><dt>Num&eacute;ro du lot</dt><dd th:text="${lot.numeroLot}"></dd></div>
+            <div><dt>Produit</dt><dd th:text="${lot.produit != null ? lot.produit.designation : '-'}"></dd></div>
+            <div><dt>Date de fabrication</dt><dd th:text="${@fmt.date(lot.dateFabrication)}"></dd></div>
+            <div><dt>Date de p&eacute;remption</dt><dd th:text="${@fmt.date(lot.datePeremption)}"></dd></div>
+        </dl>
+    </section>
 
-<h1>Détails du lot</h1>
-
-<div th:if="${message}" th:text="${message}"></div>
-
-<h2>Informations générales</h2>
-
-<table border="1" cellpadding="10">
-
-    <tr>
-        <th>ID</th>
-        <td th:text="${lot.id}"></td>
-    </tr>
-
-    <tr>
-        <th>Numéro du lot</th>
-        <td th:text="${lot.numeroLot}"></td>
-    </tr>
-
-    <tr>
-        <th>Produit</th>
-        <td th:text="${lot.produit.designation}"></td>
-    </tr>
-
-    <tr>
-        <th>Date de fabrication</th>
-        <td th:text="${lot.dateFabrication}"></td>
-    </tr>
-
-    <tr>
-        <th>Date de péremption</th>
-        <td th:text="${lot.datePeremption}"></td>
-    </tr>
-
-    <tr>
-        <th>Statut</th>
-        <td th:text="${lot.statut}"></td>
-    </tr>
-
-</table>
-
-<h2>Actions qualité</h2>
-
-<!-- Valider un lot en contrôle -->
-<form th:if="${lot.statut.name() == 'EN_CONTROLE'}"
-      th:action="@{/qualite/lots/{id}/valider(id=${lot.id})}"
-      method="post">
-
-    <button type="submit">Valider le lot</button>
-
-</form>
-
-<!-- Bloquer un lot en contrôle -->
-<form th:if="${lot.statut.name() == 'EN_CONTROLE'}"
-      th:action="@{/qualite/lots/{id}/bloquer(id=${lot.id})}"
-      method="post">
-
-    <button type="submit">Bloquer le lot</button>
-
-</form>
-
-<!-- Débloquer un lot bloqué -->
-<form th:if="${lot.statut.name() == 'BLOQUE'}"
-      th:action="@{/qualite/lots/{id}/debloquer(id=${lot.id})}"
-      method="post">
-
-    <button type="submit">Débloquer le lot</button>
-
-</form>
-
-<br>
-
-<a th:href="@{/qualite/lots}">
-    Retour à la liste des lots
-</a>
-
+    <section class="panel">
+        <div class="panel-header"><h2>Actions qualit&eacute;</h2></div>
+        <div class="actions">
+            <form th:if="${lot.statut != null and lot.statut.name() == 'EN_CONTROLE'}"
+                  th:action="@{/qualite/lots/{id}/valider(id=${lot.id})}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-primary">Valider le lot</button>
+            </form>
+            <form th:if="${lot.statut != null and (lot.statut.name() == 'EN_CONTROLE' or lot.statut.name() == 'DISPONIBLE')}"
+                  th:action="@{/qualite/lots/{id}/bloquer(id=${lot.id})}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-danger">Bloquer le lot</button>
+            </form>
+            <form th:if="${lot.statut != null and lot.statut.name() == 'BLOQUE'}"
+                  th:action="@{/qualite/lots/{id}/debloquer(id=${lot.id})}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-success">D&eacute;bloquer le lot</button>
+            </form>
+            <a th:href="@{/qualite/rapports/lot/{id}(id=${lot.id})}" class="btn btn-secondary">Rapports qualit&eacute; du lot</a>
+        </div>
+    </section>
+</main>
 </body>
 </html>

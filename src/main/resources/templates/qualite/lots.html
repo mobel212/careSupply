@@ -1,71 +1,59 @@
-
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
     <meta charset="UTF-8">
-    <title>Gestion des lots - CareSupply</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des lots | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
-
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">CONTR&Ocirc;LE QUALIT&Eacute;</span>
+            <h1>Gestion des lots</h1>
+            <p>Liste de tous les lots enregistr&eacute;s dans CareSupply.</p>
+        </div>
+        <div class="actions">
+            <a th:href="@{/qualite/lots/a-controler}" class="btn btn-warning">Lots &agrave; contr&ocirc;ler</a>
+            <a th:href="@{/qualite/controles/nouveau}" class="btn btn-primary">+ Nouveau contr&ocirc;le</a>
+        </div>
+    </div>
 
-
-<h1>Gestion des lots</h1>
-
-<p>Liste de tous les lots enregistrés dans CareSupply.</p>
-
-<div th:if="${message}" th:text="${message}"></div>
-
-<p>
-    <a th:href="@{/qualite/lots/a-controler}">
-        Consulter les lots à contrôler
-    </a>
-</p>
-
-<table border="1" cellpadding="10">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Numéro du lot</th>
-        <th>Produit</th>
-        <th>Date fabrication</th>
-        <th>Date péremption</th>
-        <th>Statut</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-
-    <tbody>
-    <tr th:each="lot : ${listeLots}">
-        <td th:text="${lot.id}"></td>
-
-        <td th:text="${lot.numeroLot}"></td>
-
-        <td th:text="${lot.produit.designation}"></td>
-
-        <td th:text="${lot.dateFabrication}"></td>
-
-        <td th:text="${lot.datePeremption}"></td>
-
-        <td th:text="${lot.statut}"></td>
-
-        <td>
-            <a th:href="@{/qualite/lots/{id}(id=${lot.id})}">
-                Détails
-            </a>
-        </td>
-    </tr>
-
-    <tr th:if="${#lists.isEmpty(listeLots)}">
-        <td colspan="7">Aucun lot enregistré.</td>
-    </tr>
-    </tbody>
-</table>
-
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Tous les lots</h2>
+            <span class="badge" th:text="${#lists.size(listeLots)} + ' lot(s)'">0</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(listeLots)}">Aucun lot enregistr&eacute;.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(listeLots)}">
+            <table>
+                <thead>
+                <tr><th>ID</th><th>Num&eacute;ro du lot</th><th>Produit</th><th>Fabrication</th><th>P&eacute;remption</th><th>Statut</th><th class="text-end">Action</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="lot : ${listeLots}">
+                    <td th:text="${lot.id}"></td>
+                    <td class="reference-cell" th:text="${lot.numeroLot}"></td>
+                    <td th:text="${lot.produit != null ? lot.produit.designation : '-'}"></td>
+                    <td th:text="${@fmt.date(lot.dateFabrication)}"></td>
+                    <td th:text="${@fmt.date(lot.datePeremption)}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${lot.statut != null and lot.statut.name() == 'DISPONIBLE'} ? ' badge-success'
+                                  : (${lot.statut != null and (lot.statut.name() == 'BLOQUE' or lot.statut.name() == 'PERIME' or lot.statut.name() == 'RAPPELE')} ? ' badge-danger' : ' badge-warning')"
+                              th:text="${lot.statut}"></span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/qualite/lots/{id}(id=${lot.id})}" class="btn btn-sm btn-secondary">D&eacute;tails</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
 </body>
 </html>

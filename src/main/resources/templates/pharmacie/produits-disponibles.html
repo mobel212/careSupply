@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produits disponibles | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">GESTION DE LA PHARMACIE</span>
+            <h1>Produits disponibles</h1>
+            <p>Lots valid&eacute;s et non p&eacute;rim&eacute;s actuellement disponibles dans les d&eacute;p&ocirc;ts.</p>
+        </div>
+        <a th:href="@{/transferts/nouveau}" class="btn btn-primary">+ Nouvelle demande de transfert</a>
+    </div>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Disponibilit&eacute;s en d&eacute;p&ocirc;t</h2>
+            <span class="badge badge-success" th:text="${#lists.size(stocksDisponibles)} + ' lot(s) disponible(s)'">0 lot</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(stocksDisponibles)}">Aucun produit disponible actuellement dans les d&eacute;p&ocirc;ts.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(stocksDisponibles)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th>Code</th>
+                    <th>D&eacute;p&ocirc;t</th>
+                    <th>Lot</th>
+                    <th>P&eacute;remption</th>
+                    <th class="text-end">Quantit&eacute; disponible</th>
+                    <th>Conservation</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${stocksDisponibles}">
+                    <td class="reference-cell" th:text="${s.lot != null and s.lot.produit != null ? s.lot.produit.designation : '-'}"></td>
+                    <td th:text="${s.lot != null and s.lot.produit != null ? s.lot.produit.code : '-'}"></td>
+                    <td th:text="${s.depot != null ? s.depot.nom : '-'}"></td>
+                    <td th:text="${s.lot != null ? s.lot.numeroLot : '-'}"></td>
+                    <td th:text="${s.lot != null ? @fmt.date(s.lot.datePeremption) : '-'}"></td>
+                    <td class="text-end fw-bold" th:text="${s.quantitePhysique - s.quantiteReservee}"></td>
+                    <td th:text="${s.lot != null and s.lot.produit != null and s.lot.produit.conditionsConservation != null ? s.lot.produit.conditionsConservation : '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
