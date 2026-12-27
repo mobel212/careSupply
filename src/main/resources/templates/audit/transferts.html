@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit — Transferts | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-content">
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">AUDIT ET TRA&Ccedil;ABILIT&Eacute;</span>
+            <h1>Transferts (lecture seule)</h1>
+            <p>Consultation de l&rsquo;ensemble des transferts inter-&eacute;tablissements.</p>
+        </div>
+        <a th:href="@{/audit/tableau-de-bord}" class="btn btn-secondary">&larr; Tableau de bord</a>
+    </div>
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Transferts</h2>
+            <span class="badge" th:text="${#lists.size(transferts)} + ' transfert(s)'">0</span>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(transferts)}">Aucun transfert enregistr&eacute;.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(transferts)}">
+            <table>
+                <thead><tr><th>#</th><th>Date demande</th><th>Origine</th><th>Destination</th><th>Demandeur</th><th>Exp&eacute;dition</th><th>R&eacute;ception</th><th>Statut</th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${transferts}">
+                    <td class="reference-cell" th:text="${'#' + t.id}"></td>
+                    <td th:text="${@fmt.dateTime(t.dateDemande)}"></td>
+                    <td th:text="${t.origine != null ? t.origine.nom : '-'}"></td>
+                    <td th:text="${t.destination != null ? t.destination.nom : '-'}"></td>
+                    <td th:text="${t.demandeur != null ? t.demandeur.nom : '-'}"></td>
+                    <td th:text="${@fmt.dateTime(t.dateExpedition)}"></td>
+                    <td th:text="${@fmt.dateTime(t.dateReception)}"></td>
+                    <td><span class="badge" th:classappend="${t.statut != null and t.statut.name() == 'RECU'} ? ' badge-success' : (${t.statut != null and (t.statut.name() == 'REFUSE' or t.statut.name() == 'ANNULE')} ? ' badge-danger' : ' badge-warning')" th:text="${t.statut}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
