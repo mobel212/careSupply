@@ -13,8 +13,8 @@
     <div class="page-header">
         <div>
             <span class="eyebrow">AUDIT ET TRA&Ccedil;ABILIT&Eacute;</span>
-            <h1>Utilisateurs (lecture seule)</h1>
-            <p>Consultation de l&rsquo;ensemble des comptes et de leur statut.</p>
+            <h1>Utilisateurs</h1>
+            <p>Liste des comptes utilisateurs.</p>
         </div>
         <a th:href="@{/audit/tableau-de-bord}" class="btn btn-secondary">&larr; Tableau de bord</a>
     </div>
@@ -24,20 +24,14 @@
             <span class="badge" th:text="${#lists.size(utilisateurs)} + ' utilisateur(s)'">0</span>
         </div>
         <div class="empty-state" th:if="${#lists.isEmpty(utilisateurs)}">Aucun utilisateur trouv&eacute;.</div>
-        <div class="table-responsive" th:unless="${#lists.isEmpty(utilisateurs)}">
-            <table>
-                <thead><tr><th>ID</th><th>Nom</th><th>Email</th><th>R&ocirc;le</th><th>&Eacute;tablissement</th><th>Statut</th></tr></thead>
-                <tbody>
-                <tr th:each="u : ${utilisateurs}">
-                    <td th:text="${u.id}"></td>
-                    <td class="reference-cell" th:text="${u.nom}"></td>
-                    <td th:text="${u.email}"></td>
-                    <td><span class="badge badge-info" th:text="${u.role}"></span></td>
-                    <td th:text="${u.etablissement != null ? u.etablissement.nom : '-'}"></td>
-                    <td><span class="badge" th:classappend="${u.actif ? ' badge-success' : ' badge-danger'}" th:text="${u.actif ? 'Actif' : 'D&eacute;sactiv&eacute;'}"></span></td>
-                </tr>
-                </tbody>
-            </table>
+        <div class="user-card-grid" th:unless="${#lists.isEmpty(utilisateurs)}">
+            <article class="panel user-card" th:each="u : ${utilisateurs}">
+                <div class="panel-header"><h3 class="reference-cell" th:text="${u.nom}">Nom</h3><span class="badge badge-info" th:text="${u.role}">R?le</span></div>
+                <dl class="report-details">
+                    <div><dt>Email</dt><dd th:text="${u.email}"></dd></div>
+                    <div><dt>?tablissement</dt><dd th:text="${u.etablissement != null ? u.etablissement.nom : '-'}"></dd></div>
+                </dl>
+            </article>
         </div>
     </section>
 </main>

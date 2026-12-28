@@ -778,3 +778,4 @@ body:has(.app-sidebar) > a { margin-left: 34px; }
     .form-grid-3,
     .form-grid-4 { grid-template-columns: 1fr; }
 }
+.user-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}.user-card{margin:0;padding:18px}.user-card .panel-header{align-items:flex-start;gap:12px}.user-card h3{margin:0 0 8px;font-size:17px}.user-card .report-details{margin:16px 0}.user-card .report-details dd{overflow-wrap:anywhere}.user-card .table-actions{display:flex;flex-wrap:wrap;gap:8px}
