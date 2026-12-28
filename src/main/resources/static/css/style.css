@@ -118,12 +118,65 @@ body:has(.app-sidebar) { padding-left: 264px; }
 }
 .side-nav a.active span { color: var(--navy); }
 
+/* ============ SIDEBAR FOOTER ============ */
 .sidebar-foot {
+    display: flex;
+    flex-wrap: wrap;              /* permet au bouton de passer en dessous */
+    align-items: center;
+    gap: 10px;
     margin-top: auto;
     padding: 14px 9px 2px;
     border-top: 1px solid rgba(255, 255, 255, .12);
     font-size: 11px;
     color: #a7bdcf;
+}
+
+/* Ligne 1 : avatar + nom */
+.sidebar-foot .avatar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    background: var(--lime);
+    color: var(--navy);
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.sidebar-foot .user-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.25;
+}
+
+.sidebar-foot .user-meta strong {
+    color: #fff;                  /* nom en blanc sur fond navy */
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Ligne 2 : bouton Déconnexion pleine largeur */
+.sidebar-foot form {
+    width: 100%;
+    margin: 0;
+}
+
+.sidebar-foot form .btn {
+    width: 100%;
+    background: var(--green);
+    color: var(--navy);
+    font-weight: 650;
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 7px;
 }
 .status-dot {
     display: inline-block;

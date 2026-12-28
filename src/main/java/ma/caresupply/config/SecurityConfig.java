@@ -45,6 +45,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers("/error").permitAll()
                         .requestMatchers("/admin/tableau-de-bord", "/admin/**").hasRole("ADMINISTRATEUR")
                         .requestMatchers("/acheteur/**").hasRole("ACHETEUR")
                         .requestMatchers("/alertes-reapprovisionnement", "/alertes-reapprovisionnement/**")
@@ -80,7 +81,12 @@ public class SecurityConfig {
                 .logout(logout -> logout
                         .logoutSuccessUrl("/login?logout")
                         .permitAll()
-                );
+                )
+                .exceptionHandling(exceptions -> exceptions.accessDeniedHandler((request, response, denied) -> {
+                    response.setStatus(403);
+                    request.setAttribute("jakarta.servlet.error.status_code", 403);
+                    request.getRequestDispatcher("/error").forward(request, response);
+                }));
         return http.build();
     }
 }

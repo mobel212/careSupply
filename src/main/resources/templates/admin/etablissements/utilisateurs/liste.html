@@ -27,18 +27,18 @@
         <div class="empty-state" th:if="${#lists.isEmpty(utilisateurs)}">Aucun utilisateur enregistr&eacute;.</div>
         <div class="user-card-grid" th:unless="${#lists.isEmpty(utilisateurs)}">
             <article class="panel user-card" th:each="u : ${utilisateurs}">
-                <div class="panel-header"><div><h3 class="reference-cell" th:text="${u.nom}">Nom</h3><span class="badge badge-info" th:text="${u.role}">R?le</span></div>
-                    <span class="badge" th:classappend="${u.actif ? ' badge-success' : ' badge-warning'}" th:text="${u.actif ? 'Actif' : 'D?sactiv?'}"></span>
+                <div class="panel-header"><div><h3 class="reference-cell" th:text="${u.nom}">Nom</h3><span class="badge badge-info" th:text="${u.role}">Role</span></div>
+                    <span class="badge" th:classappend="${u.actif ? ' badge-success' : ' badge-warning'}" th:text="${u.actif ? 'Actif' : 'Desactive'}"></span>
                 </div>
                 <dl class="report-details">
                     <div><dt>Email</dt><dd th:text="${u.email}"></dd></div>
-                    <div><dt>?tablissement</dt><dd th:text="${u.etablissement != null ? u.etablissement.nom : '-'}"></dd></div>
+                    <div><dt>etablissement</dt><dd th:text="${u.etablissement != null ? u.etablissement.nom : '-'}"></dd></div>
                 </dl>
                 <div class="table-actions">
                     <a th:href="@{/admin/utilisateurs/{id}/modifier(id=${u.id})}" class="btn btn-sm btn-secondary">Modifier</a>
-                    <form th:if="${u.actif}" th:action="@{/admin/utilisateurs/{id}/desactiver(id=${u.id})}" method="post" class="inline-form"><button type="submit" class="btn btn-sm btn-warning">D?sactiver</button></form>
-                    <form th:unless="${u.actif}" th:action="@{/admin/utilisateurs/{id}/activer(id=${u.id})}" method="post" class="inline-form"><button type="submit" class="btn btn-sm btn-success">R?activer</button></form>
-                    <form th:action="@{/admin/utilisateurs/{id}/supprimer(id=${u.id})}" method="post" class="inline-form" onsubmit="return confirm('Supprimer d?finitivement cet utilisateur ?');"><button type="submit" class="btn btn-sm btn-danger">Supprimer</button></form>
+                    <form th:if="${u.actif}" th:action="@{/admin/utilisateurs/{id}/desactiver(id=${u.id})}" method="post" class="inline-form"><button type="submit" class="btn btn-sm btn-warning">Desactiver</button></form>
+                    <form th:unless="${u.actif}" th:action="@{/admin/utilisateurs/{id}/activer(id=${u.id})}" method="post" class="inline-form"><button type="submit" class="btn btn-sm btn-success">Reactiver</button></form>
+                    <form th:action="@{/admin/utilisateurs/{id}/supprimer(id=${u.id})}" method="post" class="inline-form" onsubmit="return confirm('Supprimer definitivement cet utilisateur ?');"><button type="submit" class="btn btn-sm btn-danger">Supprimer</button></form>
                 </div>
             </article>
         </div>

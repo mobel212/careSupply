@@ -25,8 +25,8 @@ public interface TransfertRepository extends JpaRepository<Transfert , Long> {
     List<Transfert> findTop8ByDestination_IdOrderByDateDemandeDesc(Long id);
     List<Transfert> findTop8ByOrigine_IdOrderByDateDemandeDesc(Long id);
 
-    @Transactional
-    @Modifying
-    @Query("update Transfert t set t.statut = ?1 where t.id = ?2")
-    int changerStatutById(StatutTransfert statutTransfert, Long id);
+//    @Transactional
+//    @Modifying
+//    @Query("update Transfert t set t.statut = ?1 where t.id = ?2")
+//    int changerStatutById(StatutTransfert statutTransfert, Long id);
 }

@@ -1,5 +1,6 @@
 package ma.caresupply.controller.dashboards;
 
+import lombok.RequiredArgsConstructor;
 import ma.caresupply.services.*;
 import ma.caresupply.services.dashboards.DashboardService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -8,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
+@RequiredArgsConstructor
 @PreAuthorize("hasRole('AUDITEUR')")
 public class AuditController {
     private final DashboardService dashboards;
@@ -18,21 +20,7 @@ public class AuditController {
     private final StockService stockService;
     private final MouvementStockService mouvementStockService;
 
-    public AuditController(DashboardService dashboards,
-                           UtilisateurService utilisateurService,
-                           CommandeService commandeService,
-                           ReceptionService receptionService,
-                           TransfertService transfertService,
-                           StockService stockService,
-                           MouvementStockService mouvementStockService) {
-        this.dashboards = dashboards;
-        this.utilisateurService = utilisateurService;
-        this.commandeService = commandeService;
-        this.receptionService = receptionService;
-        this.transfertService = transfertService;
-        this.stockService = stockService;
-        this.mouvementStockService = mouvementStockService;
-    }
+
 
     @GetMapping("/audit/tableau-de-bord")
     public String tableauDeBord(Model model) {
@@ -47,6 +35,8 @@ public class AuditController {
         model.addAttribute("pageTitle", "Audit — Utilisateurs");
         return "audit/utilisateurs";
     }
+
+
 
     @GetMapping("/audit/commandes")
     public String commandes(Model model) {
@@ -68,6 +58,7 @@ public class AuditController {
         model.addAttribute("pageTitle", "Audit — Transferts");
         return "audit/transferts";
     }
+
 
     @GetMapping("/audit/stocks")
     public String stocks(Model model) {

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 &mdash; Erreur du serveur | CareSupply</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .error-page{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f5f7f8}
+        .error-card{width:min(100%,560px);padding:42px 32px;text-align:center;background:#fff;border:1px solid #e4e9ec;border-radius:16px;box-shadow:0 12px 36px rgba(22,45,57,.08)}
+        .error-code{display:block;margin-bottom:12px;color:#18765f;font-size:clamp(58px,12vw,92px);font-weight:800;line-height:1}
+        .error-card h1{margin:0 0 12px;color:#173b49;font-size:26px}
+        .error-card p{margin:0 0 24px;color:#64747b;line-height:1.6}
+    </style>
+</head>
+<body>
+<main class="error-page">
+    <section class="error-card">
+        <span class="error-code">500</span>
+        <h1>Erreur du serveur</h1>
+        <p th:text="${errorMessage != null and !#strings.isEmpty(errorMessage) ? errorMessage : 'Une erreur est survenue. Veuillez r&eacute;essayer plus tard.'}">Une erreur est survenue. Veuillez r&eacute;essayer plus tard.</p>
+        <a class="btn btn-primary" th:href="@{/}">Retour &agrave; l'accueil</a>
+    </section>
+</main>
+</body>
+</html>

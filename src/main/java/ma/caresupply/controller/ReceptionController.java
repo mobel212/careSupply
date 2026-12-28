@@ -123,7 +123,7 @@ public class ReceptionController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/receptions/" + receptionId;
+        return "redirect:/receptions/";
     }
 
     @GetMapping("/{receptionId}")

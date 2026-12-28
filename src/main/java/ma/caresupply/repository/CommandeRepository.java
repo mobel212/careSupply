@@ -7,13 +7,16 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+//import java.util.Collection;
+
 
 @Repository
 public interface CommandeRepository extends JpaRepository<Commande , Long> {
 
     long countByStatut(StatutCommande statut);
     long countByStatutIn(java.util.Collection<StatutCommande> statuts);
-    java.util.List<Commande> findTop8ByOrderByDateCommandeDesc();
+    List<Commande> findTop8ByOrderByDateCommandeDesc();
 
 //    Commande save(Commande commande);
 

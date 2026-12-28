@@ -44,9 +44,8 @@ public class TransfertService {
     private final ProduitRepository produitRepository ;
     private final EvenementTracabiliteService evenementTracabiliteService;
 
-    // ==========================================
-    // 1. CREATION D'UNE DEMANDE PAR LE PHARMACIEN
-    // ==========================================
+     
+
 
     @Transactional
     public void creerDemande(TransfertDTO transfertDTO, Utilisateur user) {
@@ -98,16 +97,15 @@ public class TransfertService {
     }
 
 
-    // ==========================================
-    // 2. CONSULTATION DES TRANSFERTS
-    // ==========================================
+     
 
-    // Transferts destinés à une pharmacie
+
+    // Transferts destines a une pharmacie
     public List<Transfert> afficherTransfertsPharmacie(Long pharmacieId) {
         return transfertRepository.findAllByDestination_Id(pharmacieId);
     }
 
-    // Demandes dont le dépôt est l'origine
+    // Demandes dont le depot est l'origine
     public List<Transfert> afficherDemandesDepot(Long depotId) {
         return transfertRepository.findAllByOrigine_Id(depotId);
     }
@@ -126,9 +124,9 @@ public class TransfertService {
     }
 
 
-    // ==========================================
-    // 3. VALIDATION ET REFUS
-    // ==========================================
+     
+    //  VALIDATION ET REFUS
+     
 
     @Transactional
     public void validerTransfert(Long id) {
@@ -154,17 +152,14 @@ public class TransfertService {
                     "Cette demande ne peut pas être refusée.");
         }
 
-        // Ton enum ne contient pas REFUSE.
-        // Il faudra ajouter REFUSE à StatutTransfert.
+
         transfert.setStatut(StatutTransfert.REFUSE);
 
         transfertRepository.save(transfert);
     }
 
 
-    // ==========================================
-    // 4. ANNULATION
-    // ==========================================
+
 
     @Transactional
     public boolean annulerTransfert(Long id) {
@@ -184,9 +179,8 @@ public class TransfertService {
     }
 
 
-    // ==========================================
-    // 5. CHARGEMENT DES INFORMATIONS DES FORMULAIRES
-    // ==========================================
+     
+
 
     public void loadInfosForm(Model model) {
 
@@ -223,9 +217,8 @@ public class TransfertService {
     }
 
 
-    // ==========================================
-    // 6. PREPARATION DES LOTS PAR LE GESTIONNAIRE
-    // ==========================================
+     
+    //prePARATION DES LOTS PAR LE GESTIONNAIRE
 
     @Transactional
     public void preparerTransfert(
@@ -244,7 +237,6 @@ public class TransfertService {
                     "Aucun lot n'a été sélectionné.");
         }
 
-        // Une préparation ne doit pas être enregistrée deux fois.
         List<DetailLotTransfert> detailsExistants =
                 detailLotTransfertRepository
                         .findByLigneTransfert_Transfert_Id(transfertId);
@@ -343,9 +335,9 @@ public class TransfertService {
     }
 
 
-    // ==========================================
+     
     // 7. EXPEDITION DU TRANSFERT
-    // ==========================================
+     
 
     @Transactional
     public void expedierTransfert(Long transfertId) {
@@ -439,9 +431,9 @@ public class TransfertService {
     }
 
 
-    // ==========================================
+     
     // 8. CONFIRMATION DE RECEPTION PAR LE PHARMACIEN
-    // ==========================================
+     
 
     @Transactional
     public void confirmerReception(

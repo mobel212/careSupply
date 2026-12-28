@@ -33,4 +33,10 @@ public class CustomUserDetailsService implements UserDetailsService {
     public Long getIdByUsername(String email){
         return utilisateurRepository.findByEmail(email).get().getId();
     }
+
+    public String getFullName(String email){
+        return utilisateurRepository.findByEmail(email).get().getNom();
+    }
+
+
 }

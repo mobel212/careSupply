@@ -85,7 +85,11 @@
   </nav>
 
   <div class="sidebar-foot">
-    <span class="status-dot"></span> Environnement s&eacute;curis&eacute;
+  <span class="avatar"
+        th:text="${currentUser != null ? #strings.substring(currentUser.nom, 0, 1).toUpperCase() : 'U'}">U</span>
+    <span class="user-meta">
+    <strong th:text="${currentUser != null ? currentUser.nom : 'Utilisateur'}">Utilisateur</strong>
+  </span>
     <form th:action="@{/logout}" method="post">
       <button type="submit" class="btn btn-sm">D&eacute;connexion</button>
     </form>

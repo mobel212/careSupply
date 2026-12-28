@@ -1,5 +1,6 @@
 package ma.caresupply.controller.dashboards;
 
+import lombok.RequiredArgsConstructor;
 import ma.caresupply.model.acteurs.Fournisseur;
 import ma.caresupply.services.FournisseurService;
 import ma.caresupply.services.dashboards.AdminDashboardService;
@@ -12,14 +13,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
+@RequiredArgsConstructor
 public class AdminController {
     private final AdminDashboardService dashboards;
     private final FournisseurService fournisseurService;
 
-    public AdminController(AdminDashboardService dashboards, FournisseurService fournisseurService) {
-        this.dashboards = dashboards;
-        this.fournisseurService = fournisseurService;
-    }
+
 
     @GetMapping("/admin/tableau-de-bord")
     @PreAuthorize("hasRole('ADMINISTRATEUR')")

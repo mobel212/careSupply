@@ -1,4 +1,4 @@
-package ma.caresupply.controller;
+package ma.caresupply.controller.users;
 
 import lombok.RequiredArgsConstructor;
 import ma.caresupply.dto.UtilisateurForm;

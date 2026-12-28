@@ -13,6 +13,7 @@ public class ControleQualite {
     private Long id;
 
     private LocalDateTime dateControle;
+    // conforme , non conforme , reserve
     private String resultat;
 
     @Column(length = 2000)
